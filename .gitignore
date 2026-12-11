@@ -1,0 +1,16 @@
+# Third-party reference screenshots (not ours to publish)
+IMAGE REFERENCE/
+
+# Superseded first draft
+sajal_singh_sazzz_niziyan_3d_watercolor_cinema_engineering_experience.html
+
+# Paintings no longer used in any chapter
+assets/ch1-bg.webp
+assets/ch1-mid.webp
+assets/ch2-fg.webp
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

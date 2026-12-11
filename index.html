@@ -1,0 +1,3389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sajal Singh (Sazzz Niziyan) — 3D Watercolor Cinema &amp; Engineering Experience</title>
+  <meta name="description" content="Museum-grade interactive 3D watercolor diorama portfolio of Sajal Singh (Sazzz Niziyan) — Filmmaker, Narrative Director, and Full-Stack, Backend Systems & GenAI Engineer from Lucknow, India." />
+
+  <!-- Google Fonts: Cormorant Garamond & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#E7E7E0',
+            parchment: '#EBEAE4',
+            parchmentLight: '#F6F5F0',
+            ink: '#111110',        /* headings, chapter titles, nav: crisp deep black */
+            charcoal: '#1A1A18',   /* body copy & poetic quotes */
+            stoneMuted: '#3A3A36', /* captions/metadata: WCAG AA (~10:1) on #E7E7E0 */
+            crimson: '#9E3A32',
+            ochre: '#C29B38',
+            hairline: 'rgba(30, 29, 26, 0.14)'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js r128 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --cream: #E7E7E0;
+      --parchment: #EBEAE4;
+      --ink: #111110;
+      --charcoal: #1A1A18;
+      --stone: #3A3A36;
+      --paper-glow: rgba(231, 231, 224, 0.85);
+      --crimson: #9E3A32;
+      --ochre: #C29B38;
+      --hairline: rgba(30, 29, 26, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .selectable {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Subtle Cold-Pressed Archival Paper Grain Overlay */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.32;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.085 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ==================== 1. TWO-STAGE FULL-SCREEN PRELOADER ==================== */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: auto;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+    }
+
+    #preloader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Stage 1 (0s–3.2s): Pure Solid Matte Black #000000 */
+    #preloader-stage1 {
+      position: absolute;
+      inset: 0;
+      background-color: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      z-index: 2;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #preloader-stage1.is-fading {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sig-path {
+      fill: none;
+      stroke: #FFFFFF;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+      animation: drawSig 2.5s cubic-bezier(0.37, 0, 0.23, 1) 0.15s forwards;
+    }
+
+    @keyframes drawSig {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Stage 2 (3.2s–11.5s): 100% OPAQUE Mystic Warm Cream #E7E7E0 */
+    #preloader-stage2 {
+      position: absolute;
+      inset: 0;
+      background-color: #E7E7E0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .loader-word {
+      display: inline-block;
+      opacity: 0.15;
+      filter: blur(0.6px);
+      transition: opacity 0.7s ease, filter 0.7s ease;
+    }
+
+    .loader-word.is-lit {
+      opacity: 0.94;
+      filter: blur(0px);
+    }
+
+    /* ==================== 2. THREE.JS WEBGL CONTAINER ==================== */
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      cursor: grab;
+      touch-action: none; /* horizontal swipe drives the camera, not the page */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #webgl-container.is-dragging {
+      cursor: grabbing;
+    }
+
+    /* ==================== 3. FLOATING POETIC LINES & CONTROLS ==================== */
+    #poetic-column-wrap {
+      position: fixed;
+      left: 5.5%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(335px, 84vw);
+      height: 295px;
+      z-index: 25;
+      pointer-events: none;
+      overflow: hidden;
+      /* Fade only the extreme edges so neighbouring (inactive) entries dissolve while
+         the active, centred entry stays 100% sharp. */
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,1) 7%, rgba(0,0,0,1) 93%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,1) 7%, rgba(0,0,0,1) 93%, transparent 100%);
+    }
+
+    @media (max-width: 768px) {
+      #poetic-column-wrap {
+        left: 6%;
+        top: 13.5%;
+        transform: none;
+        width: 88vw;
+        height: 195px;
+      }
+    }
+
+    /* Radial #E7E7E0 paper-glow scrim behind the active poetic entry */
+    #poetic-scrim {
+      position: fixed;
+      left: calc(5.5% - 70px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(475px, 100vw);
+      height: 400px;
+      z-index: 24;
+      pointer-events: none;
+      background: radial-gradient(ellipse 50% 50% at 50% 50%,
+        var(--paper-glow) 0%,
+        rgba(231, 231, 224, 0.74) 40%,
+        rgba(231, 231, 224, 0.34) 70%,
+        rgba(231, 231, 224, 0) 100%);
+    }
+
+    @media (max-width: 768px) {
+      #poetic-scrim {
+        left: 0;
+        top: calc(13.5% - 45px);
+        transform: none;
+        width: 100vw;
+        height: 285px;
+      }
+    }
+
+    #poetic-track {
+      position: relative;
+      width: 100%;
+      will-change: transform;
+    }
+
+    .poetic-entry {
+      height: 295px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    @media (max-width: 768px) {
+      .poetic-entry {
+        height: 195px;
+      }
+    }
+
+    .poetic-verse {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(1.32rem, 1.95vw, 1.82rem);
+      line-height: 1.44;
+      color: #1A1A18;
+      opacity: 1;
+      text-shadow: 0 0 10px rgba(231, 231, 224, 0.9), 0 0 2px rgba(231, 231, 224, 0.7);
+    }
+
+    /* Line-by-line focus pull: lines of the current chapter sharpen out of a soft blur in sequence;
+       neighbouring (inactive) chapters stay quietly dimmed. The active verse ends 100% sharp. */
+    .poetic-verse .pl {
+      display: inline-block;
+      opacity: 0.32;
+      filter: blur(2.5px);
+      transform: translateY(4px);
+      transition: opacity 0.9s ease, filter 0.9s ease, transform 0.9s cubic-bezier(.22,.61,.36,1);
+      transition-delay: 0s;
+    }
+    .poetic-entry.is-current .poetic-verse .pl {
+      opacity: 1;
+      filter: none;
+      transform: none;
+      transition-delay: calc(var(--i) * 220ms + 120ms);
+    }
+    .poetic-entry > p { transition: opacity 0.6s ease; }
+    .poetic-entry:not(.is-current) > p { opacity: 0.45; }
+    @media (prefers-reduced-motion: reduce) {
+      .poetic-verse .pl { transition: none; filter: none; transform: none; }
+    }
+
+    /* Poetic coda line: distinguished by italics, never by fading or blur */
+    .mist-line {
+      font-style: italic;
+      color: #1A1A18;
+      opacity: 0.94;
+      filter: none;
+    }
+
+    /* Chapter label above each poem (crimson tone deepened for AA contrast) */
+    .poetic-entry > p {
+      color: #8A2F28;
+      font-weight: 500;
+    }
+
+    /* 3D-Projected Floating Pin ("• Open the lens aperture") */
+    #landscape-pin {
+      position: fixed;
+      z-index: 28;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: #111110;
+      background: rgba(235, 234, 228, 0.86);
+      backdrop-filter: blur(3px);
+      border: 1px solid rgba(17, 17, 16, 0.22);
+      border-radius: 999px;
+      padding: 0.36rem 0.95rem;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      transition: opacity 0.35s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Soft paper-glow halo so the pin reads razor-sharp over painted washes */
+    #landscape-pin::before {
+      content: '';
+      position: absolute;
+      inset: -20px -30px;
+      z-index: -1;
+      border-radius: 999px;
+      pointer-events: none;
+      background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--paper-glow) 0%, rgba(231, 231, 224, 0.5) 55%, rgba(231, 231, 224, 0) 100%);
+    }
+
+    #landscape-pin:hover {
+      background: rgba(246, 245, 240, 0.96);
+      border-color: rgba(17, 17, 16, 0.45);
+    }
+
+    #landscape-pin:hover .pin-dot {
+      transform: scale(1.65);
+      background-color: #9E3A32;
+    }
+
+    .pin-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background-color: #111110;
+      transition: transform 0.28s ease, background-color 0.28s ease;
+    }
+
+    /* Minimal Side Navigation Arrows */
+    .edge-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(235, 234, 228, 0.62);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(17, 17, 16, 0.18);
+      color: #111110;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.6rem;
+      line-height: 1;
+      transition: all 0.25s ease;
+    }
+
+    .edge-arrow svg { transition: transform 0.35s cubic-bezier(.77,0,.175,1); }
+    .edge-arrow:hover,
+    .edge-arrow:focus-visible {
+      background: rgba(246, 245, 240, 0.96);
+      border-color: rgba(17, 17, 16, 0.5);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .edge-arrow[data-dir="-1"]:hover svg { transform: translateX(-3px); }
+    .edge-arrow[data-dir="1"]:hover svg { transform: translateX(3px); }
+    .edge-arrow:focus-visible { outline: 1.5px solid #111110; outline-offset: 3px; }
+    .edge-arrow:active { transform: translateY(-50%) scale(0.96); }
+
+    .edge-arrow.is-disabled {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    /* Interactive Bottom Swipe Rail */
+    #bottom-rail-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 32;
+      width: min(640px, 92vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    /* Paper-glow scrim behind the rail hint + chapter labels */
+    #bottom-rail-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -26px -9% -18px;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(ellipse 50% 50% at 50% 55%, var(--paper-glow) 0%, rgba(231, 231, 224, 0.62) 50%, rgba(231, 231, 224, 0) 100%);
+    }
+
+    #swipe-cue { font-weight: 500; }
+
+    #numeral-rail {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 2.2vw, 18px);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+    }
+    #numeral-rail .rail-dot { color: #3A3A36; }
+    #numeral-rail .rail-btn {
+      position: relative;
+      min-width: 36px;
+      min-height: 36px;
+      padding: 4px 6px;
+      transition: color 0.3s ease;
+    }
+    #numeral-rail .rail-btn::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      width: 16px;
+      height: 1.5px;
+      background: #111110;
+      transform: translateX(-50%) scaleX(0);
+      transition: transform 0.5s cubic-bezier(.77,0,.175,1);
+    }
+    #numeral-rail .rail-btn[aria-current="step"]::after { transform: translateX(-50%) scaleX(1); }
+    #numeral-rail .rail-btn:hover { color: #111110; }
+    #numeral-rail .rail-btn:focus-visible { outline: 1.5px solid #111110; outline-offset: 2px; border-radius: 4px; }
+    /* hover preview of each chapter's title */
+    #numeral-rail .rail-btn::before {
+      content: attr(data-title);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translate(-50%, 4px);
+      white-space: nowrap;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      font-style: italic;
+      color: #111110;
+      background: rgba(240, 239, 233, 0.96);
+      border: 1px solid rgba(17, 17, 16, 0.16);
+      border-radius: 999px;
+      padding: 3px 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #numeral-rail .rail-btn:hover::before { opacity: 1; transform: translate(-50%, 0); }
+    #rail-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 14px;
+      color: #1A1A18;
+      letter-spacing: 0.02em;
+      margin: 0;
+    }
+    #rail-title-num { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #3A3A36; font-family: inherit; }
+    @media (hover: none) { #numeral-rail .rail-btn::before { display: none; } }
+
+    #scrub-track {
+      position: relative;
+      width: 100%;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    #scrub-line {
+      width: 100%;
+      height: 1px;
+      background: rgba(30, 29, 26, 0.2);
+      position: relative;
+    }
+
+    #scrub-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 1px;
+      background: #1E1D1A;
+      width: 0%;
+    }
+
+    #scrub-bead {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      transform: translate(-50%, -50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: #1E1D1A;
+      border: 2px solid #E7E7E0;
+      box-shadow: 0 0 0 1px rgba(30, 29, 26, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    #scrub-track:hover #scrub-bead {
+      transform: translate(-50%, -50%) scale(1.3);
+    }
+
+    /* ==================== 4. INK-BLOT PORTAL CANVAS ==================== */
+    #inkblot-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 95;
+      pointer-events: none;
+    }
+
+    /* ==================== 5. UNIFIED WARM PARCHMENT CHAMBERS ==================== */
+    .parchment-chamber {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background-color: #EBEAE4;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+    }
+
+    .parchment-chamber.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #landscape-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .parchment-veil {
+      background: linear-gradient(
+        to bottom,
+        rgba(235, 234, 228, 0.0) 0%,
+        rgba(235, 234, 228, 0.92) 10%,
+        rgba(235, 234, 228, 0.98) 100%
+      );
+      backdrop-filter: blur(4px);
+    }
+
+    /* ==================== 6. CUSTOM HAIRLINE CURSOR & HOLD RING ==================== */
+    /* Scannable engineering metric callouts */
+    .metric-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      border-top: 1px solid rgba(17, 17, 16, 0.16);
+      border-left: 1px solid rgba(17, 17, 16, 0.16);
+      margin-bottom: 28px;
+    }
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 16px 16px 14px;
+      border-right: 1px solid rgba(17, 17, 16, 0.16);
+      border-bottom: 1px solid rgba(17, 17, 16, 0.16);
+      background: rgba(239, 238, 232, 0.6);
+    }
+    .metric-num {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(30px, 4vw, 40px);
+      line-height: 1;
+      font-weight: 500;
+      color: #111110;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .metric-unit {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #111110;
+    }
+    .metric-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #3A3A36;
+      margin-top: 4px;
+    }
+    .recruiter-pitch {
+      border: 1px solid rgba(17, 17, 16, 0.16);
+      background: #EFEEE8;
+      padding: 20px 22px;
+      margin-bottom: 36px;
+    }
+    .recruiter-pitch-kicker {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #3A3A36;
+      margin: 0 0 8px;
+    }
+    .recruiter-pitch-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.55;
+      color: #1A1A18;
+      margin: 0 0 14px;
+    }
+    .copy-pitch-trigger {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #E7E7E0;
+      background: #111110;
+      border-radius: 999px;
+      padding: 10px 20px;
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+    .copy-pitch-trigger:hover { background: #000; transform: translateY(-1px); }
+    .copy-pitch-trigger:focus-visible { outline: 1.5px solid #111110; outline-offset: 3px; }
+
+    /* Fine-art matte frame for in-place screening players */
+    .yt-frame {
+      padding: 10px;
+      background: #EFEEE8;
+      border: 1px solid rgba(17, 17, 16, 0.16);
+    }
+    .yt-slot { border: 1px solid rgba(17, 17, 16, 0.16); }
+    .yt-play {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: #111110;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 22px rgba(17, 17, 16, 0.28);
+      transition: transform 0.35s cubic-bezier(.77,0,.175,1), background-color 0.25s ease;
+    }
+    .yt-play svg { margin-left: 3px; }
+    .yt-play:hover { transform: scale(1.07); background: #000; }
+    .yt-play:focus-visible { outline: 2px solid #E7E7E0; outline-offset: 3px; }
+    .yt-play-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #111110;
+      background: rgba(239, 238, 232, 0.94);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+    .chapter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 26px;
+      border-bottom: 1px solid rgba(17, 17, 16, 0.14);
+      margin-bottom: 4px;
+    }
+    .chapter-tab {
+      position: relative;
+      padding: 10px 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #3A3A36;
+      transition: color 0.25s ease;
+    }
+    .chapter-tab::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 1.5px;
+      background: #111110;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s cubic-bezier(.77,0,.175,1);
+    }
+    .chapter-tab.is-active { color: #111110; }
+    .chapter-tab.is-active::after, .chapter-tab:hover::after { transform: scaleX(1); }
+    .chapter-tab:focus-visible { outline: 1.5px solid #111110; outline-offset: 3px; }
+
+    #custom-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (pointer: fine) {
+      #custom-cursor { display: flex; }
+    }
+
+    .cursor-ring {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(30, 29, 26, 0.36);
+      transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease;
+    }
+
+    #custom-cursor.is-hovering .cursor-ring {
+      width: 46px;
+      height: 46px;
+      border-color: rgba(30, 29, 26, 0.65);
+    }
+
+    .cursor-dot {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: #111110;
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+    /* Over a painting: the ring turns white and tightens, like a damp brush tip */
+    #custom-cursor.is-over-art .cursor-ring {
+      width: 26px;
+      height: 26px;
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 1px rgba(17, 17, 16, 0.08), 0 0 6px rgba(17, 17, 16, 0.12);
+    }
+    #custom-cursor.is-over-art .cursor-dot { background: #FFFFFF; }
+
+    #custom-cursor.is-pressing .cursor-ring {
+      width: 58px;
+      height: 58px;
+      border-color: rgba(30, 29, 26, 0.16);
+    }
+
+    .cursor-progress-svg {
+      position: absolute;
+      width: 62px;
+      height: 62px;
+      transform: rotate(-90deg);
+    }
+
+    .cursor-progress-circle {
+      fill: none;
+      stroke: #1E1D1A;
+      stroke-width: 1.6;
+      stroke-dasharray: 175.9;
+      stroke-dashoffset: 175.9;
+    }
+
+    /* Sound Waveform Bars */
+    .wave-bar {
+      width: 2px;
+      background-color: currentColor;
+      border-radius: 999px;
+      height: 4px;
+      transition: height 0.25s ease;
+    }
+
+    .sound-playing .wave-bar:nth-child(1) { animation: waveAnim 0.9s ease-in-out infinite; }
+    .sound-playing .wave-bar:nth-child(2) { animation: waveAnim 0.7s ease-in-out 0.15s infinite; }
+    .sound-playing .wave-bar:nth-child(3) { animation: waveAnim 1.05s ease-in-out 0.3s infinite; }
+
+    @keyframes waveAnim {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+
+    /* Editorial hairline link */
+    .editorial-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding-bottom: 2px;
+    }
+
+    .editorial-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1px;
+      background-color: currentColor;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .editorial-link:hover::after,
+    .editorial-link.is-active::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .laurel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.34rem 0.9rem;
+      border: 1px solid rgba(30, 29, 26, 0.22);
+      border-radius: 999px;
+      background: rgba(246, 245, 240, 0.85);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #111110;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #EBEAE4; }
+    ::-webkit-scrollbar-thumb { background: rgba(30, 29, 26, 0.22); border-radius: 999px; }
+  </style>
+</head>
+<body class="selection:bg-ink selection:text-parchmentLight">
+
+  <!-- Cold-Pressed Archival Paper Grain -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Custom Hairline Ring Cursor (Shows Radial Hold-to-Open Ring) -->
+  <div id="custom-cursor" aria-hidden="true">
+    <div class="cursor-ring"></div>
+    <div class="cursor-dot"></div>
+    <svg class="cursor-progress-svg" viewBox="0 0 62 62">
+      <circle id="cursor-progress-circle" class="cursor-progress-circle" cx="31" cy="31" r="28"></circle>
+    </svg>
+  </div>
+
+  <!-- Quiet Parchment Toast -->
+  <div id="quiet-toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div class="px-5 py-2.5 rounded-full bg-ink text-parchmentLight text-[11px] tracking-[0.16em] uppercase font-sans shadow-md">
+      <span id="quiet-toast-text">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- ==================== 1. TWO-STAGE OPAQUE CINEMATIC PRELOADER ==================== -->
+  <div id="preloader" role="status" aria-label="Loading Sajal Singh Experience">
+    <!-- Stage 1 (0s–3.2s): Pure Matte Black #000000 -->
+    <div id="preloader-stage1">
+      <svg viewBox="0 0 360 110" class="w-64 sm:w-80 h-auto overflow-visible" aria-label="Sajal Singh Signature">
+        <path class="sig-path" d="M 42 36 C 24 22, 14 48, 36 58 C 58 68, 48 90, 24 84 C 14 81, 16 70, 26 67" />
+        <path class="sig-path" d="M 52 68 C 50 58, 66 56, 68 66 C 69 72, 56 76, 54 68 M 68 62 C 68 70, 72 74, 78 68 C 82 64, 86 58, 86 64 C 86 76, 80 96, 70 96 C 64 96, 68 84, 82 74" />
+        <path class="sig-path" d="M 94 68 C 92 58, 108 56, 110 66 C 111 72, 98 76, 96 68 M 110 62 C 110 70, 115 74, 122 65 C 128 56, 134 32, 130 28 C 126 26, 122 52, 126 68 C 128 74, 136 72, 142 66" />
+        <path class="sig-path" d="M 186 34 C 166 22, 158 46, 178 56 C 198 66, 190 88, 166 82 C 158 80, 160 70, 170 67" />
+        <path class="sig-path" d="M 200 62 C 200 68, 202 74, 208 68 M 202 48 L 203 49" />
+        <path class="sig-path" d="M 214 68 C 216 58, 224 58, 226 68 C 228 58, 236 58, 238 68 C 240 73, 246 72, 250 66" />
+        <path class="sig-path" d="M 264 62 C 254 56, 248 70, 258 72 C 266 74, 268 62, 268 62 C 268 76, 262 96, 250 96 C 244 96, 248 84, 266 72" />
+        <path class="sig-path" d="M 278 30 C 276 48, 276 62, 278 72 C 282 60, 294 58, 296 68 C 298 74, 306 72, 316 66" />
+      </svg>
+      <div class="w-40 h-[1px] bg-white/25 mt-3"></div>
+    </div>
+
+    <!-- Stage 2 (3.2s–11.5s): 100% OPAQUE Mystic Warm Cream #E7E7E0 -->
+    <div id="preloader-stage2">
+      <div class="flex flex-col items-center space-y-8 px-6 text-center">
+        <div class="relative w-[126px] h-[126px] flex items-center justify-center">
+          <svg class="w-[126px] h-[126px] -rotate-90" viewBox="0 0 126 126">
+            <circle cx="63" cy="63" r="60" fill="none" stroke="rgba(34,33,30,0.16)" stroke-width="1"></circle>
+            <circle id="preloader-ring" cx="63" cy="63" r="60" fill="none" stroke="#22211E" stroke-width="1.25" stroke-dasharray="376.99" stroke-dashoffset="376.99"></circle>
+          </svg>
+          <span class="font-serif text-base tracking-[0.06em] text-ink/85">Loading</span>
+        </div>
+
+        <div class="font-serif text-lg sm:text-xl text-charcoal leading-relaxed max-w-md space-y-0.5">
+          <p id="loader-line-1"></p>
+          <p id="loader-line-2"></p>
+        </div>
+
+        <button
+          id="enter-with-sound-btn"
+          type="button"
+          class="px-5 py-2 rounded-full border border-ink/25 bg-parchmentLight/80 text-[11px] tracking-[0.16em] uppercase text-ink hover:bg-ink hover:text-parchmentLight transition-colors font-sans"
+        >
+          Enter with Sound
+        </button>
+      </div>
+
+      <button
+        id="skip-preloader-btn"
+        type="button"
+        class="fixed bottom-8 right-8 sm:right-12 editorial-link is-active text-[11px] tracking-[0.2em] uppercase text-stoneMuted hover:text-ink font-sans transition-colors"
+      >
+        Skip &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MINIMALIST FIXED TOP NAVIGATION ==================== -->
+  <header id="top-nav" class="fixed top-0 left-0 right-0 z-40 px-5 sm:px-10 lg:px-14 py-5 flex items-center justify-between pointer-events-none">
+    <div class="pointer-events-auto flex items-center">
+      <button id="nav-wordmark" type="button" class="font-serif text-xl sm:text-2xl tracking-[0.03em] text-ink leading-none">
+        Sajal Singh
+      </button>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-4 sm:gap-6">
+      <nav class="hidden md:flex items-center gap-6 text-[11px] tracking-[0.14em] uppercase font-sans text-stoneMuted" aria-label="Primary Navigation">
+        <button id="nav-journey" type="button" class="editorial-link hover:text-ink transition-colors">Journey</button>
+        <button id="nav-films" type="button" class="editorial-link hover:text-ink transition-colors">Films</button>
+        <button id="nav-engineering" type="button" class="editorial-link hover:text-ink transition-colors">Engineering</button>
+        <button id="nav-contact" type="button" class="editorial-link hover:text-ink transition-colors">Contact</button>
+      </nav>
+
+      <!-- Mobile Quick Menu Button -->
+      <button id="mobile-menu-btn" type="button" class="md:hidden text-[11px] tracking-[0.16em] uppercase font-sans text-ink border border-hairline px-3 py-1.5 rounded-full bg-parchment/80">
+        Menu
+      </button>
+
+      <!-- Sound Toggle + Softness Popover -->
+      <div class="relative">
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          class="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-hairline bg-parchment/75 backdrop-blur-sm text-[11px] tracking-[0.14em] uppercase text-ink hover:bg-parchmentLight transition-colors font-sans"
+          aria-label="Toggle Ambient Sound"
+        >
+          <span class="flex items-end gap-[2px] h-3.5" aria-hidden="true">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </span>
+          <span id="sound-label">Sound Off</span>
+        </button>
+
+        <!-- Sound Mix Popover -->
+        <div id="sound-popover" class="hidden absolute right-0 mt-2 w-56 p-4 rounded-sm bg-parchmentLight/95 backdrop-blur-md border border-hairline shadow-lg space-y-3 text-[11px] font-sans">
+          <div class="flex items-center justify-between">
+            <span class="tracking-[0.14em] uppercase text-ink">Soundscape Mix</span>
+            <button id="sound-mute-inner" type="button" class="text-crimson uppercase tracking-[0.12em]">Mute</button>
+          </div>
+          <label class="block space-y-1">
+            <div class="flex justify-between text-stoneMuted"><span>Instrumental</span><span id="inst-val">75%</span></div>
+            <input id="inst-slider" type="range" min="0" max="100" value="75" class="w-full accent-[#1E1D1A]" />
+          </label>
+          <label class="block space-y-1">
+            <div class="flex justify-between text-stoneMuted"><span>Nature Bed</span><span id="nat-val">65%</span></div>
+            <input id="nat-slider" type="range" min="0" max="100" value="65" class="w-full accent-[#1E1D1A]" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-drawer" class="hidden fixed inset-x-4 top-20 z-40 p-5 bg-parchmentLight/95 backdrop-blur-md border border-hairline shadow-lg md:hidden flex-col gap-4 text-xs tracking-[0.16em] uppercase font-sans text-ink">
+    <button id="m-nav-journey" type="button" class="text-left py-1 border-b border-hairline">Journey (2022–2026)</button>
+    <button id="m-nav-films" type="button" class="text-left py-1 border-b border-hairline">Films &amp; Screenings</button>
+    <button id="m-nav-engineering" type="button" class="text-left py-1 border-b border-hairline">Engineering &amp; Resume</button>
+    <button id="m-nav-contact" type="button" class="text-left py-1">Contact &amp; Links</button>
+  </div>
+
+  <!-- ==================== 3. THREE.JS 3D WATERCOLOR POP-UP DIORAMA ==================== -->
+  <div id="webgl-container" aria-label="Interactive 3D Watercolor Pop-Up Diorama"></div>
+
+  <!-- Fixed Left-Side Floating Poetic Lines -->
+  <aside id="poetic-column-wrap" aria-live="polite">
+    <div id="poetic-track"></div>
+  </aside>
+
+  <!-- Paper-glow scrim behind the floating poetic lines (static: the active entry always sits here) -->
+  <div id="poetic-scrim" aria-hidden="true"></div>
+
+  <!-- 3D-Projected Floating Pin ("• Open the lens aperture") -->
+  <button id="landscape-pin" type="button" aria-label="Open the lens aperture" title="Open the lens aperture">
+    <span class="pin-dot"></span>
+    <span>Open the lens aperture</span>
+  </button>
+
+  <!-- Minimal Translucent Left / Right Edge Arrows -->
+  <button id="edge-prev" type="button" class="edge-arrow left-3 sm:left-6" aria-label="Previous chapter" data-dir="-1"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="edge-next" type="button" class="edge-arrow right-3 sm:right-6" aria-label="Next chapter" data-dir="1"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+  <!-- Interactive Bottom Swipe Rail -->
+  <div id="bottom-rail-wrap">
+    <p id="swipe-cue" class="text-[10px] tracking-[0.2em] uppercase text-stoneMuted font-sans transition-opacity duration-700">
+      Drag, swipe, or scroll horizontally to travel &rarr;
+    </p>
+    <div id="scrub-track" role="slider" aria-label="Chapter Scrub Rail" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+      <div id="scrub-line">
+        <div id="scrub-fill"></div>
+        <div id="scrub-bead"></div>
+      </div>
+    </div>
+    <nav id="numeral-rail" aria-label="Chapters">
+      <button type="button" data-ch="0" data-title="Unsettled" class="rail-btn text-ink font-medium" aria-label="Chapter I: Unsettled" aria-current="step">I</button>
+      <span class="rail-dot" aria-hidden="true">&middot;</span>
+      <button type="button" data-ch="1" data-title="Degree" class="rail-btn text-stoneMuted" aria-label="Chapter II: Degree">II</button>
+      <span class="rail-dot" aria-hidden="true">&middot;</span>
+      <button type="button" data-ch="2" data-title="Bithoor" class="rail-btn text-stoneMuted" aria-label="Chapter III: Bithoor">III</button>
+      <span class="rail-dot" aria-hidden="true">&middot;</span>
+      <button type="button" data-ch="3" data-title="Echo Frames &amp; Check" class="rail-btn text-stoneMuted" aria-label="Chapter IV: Echo Frames and Check">IV</button>
+      <span class="rail-dot" aria-hidden="true">&middot;</span>
+      <button type="button" data-ch="4" data-title="Architecture &amp; Code" class="rail-btn text-stoneMuted" aria-label="Chapter V: Architecture and Code">V</button>
+    </nav>
+    <p id="rail-title" aria-live="polite"><span id="rail-title-num">Chapter I</span> &mdash; <span id="rail-title-name">Unsettled</span></p>
+  </div>
+
+  <!-- ==================== 4. INK-BLOT PORTAL CANVAS ==================== -->
+  <canvas id="inkblot-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== 5. UNIFIED WARM PARCHMENT LANDSCAPE CHAMBER ==================== -->
+  <section id="landscape-view" class="parchment-chamber selectable" role="dialog" aria-modal="true" aria-label="Chapter Landscape Chamber">
+    <canvas id="landscape-bg-canvas" aria-hidden="true"></canvas>
+
+    <div class="fixed top-6 left-1/2 -translate-x-1/2 z-50">
+      <button
+        id="landscape-back-btn"
+        type="button"
+        class="px-5 py-1.5 rounded-full bg-parchmentLight/90 backdrop-blur-sm border border-hairline font-serif text-base tracking-[0.06em] text-ink hover:bg-ink hover:text-parchmentLight transition-colors shadow-sm"
+      >
+        &larr; Back to World
+      </button>
+    </div>
+
+    <div class="relative z-10 w-full">
+      <div class="min-h-[58vh] sm:min-h-[64vh] flex flex-col items-center justify-end pb-10 px-6 text-center pointer-events-none">
+        <div class="max-w-2xl space-y-2 bg-parchment/72 backdrop-blur-[3px] px-7 py-5 rounded-sm border border-hairline">
+          <p id="ls-eyebrow" class="text-[10px] tracking-[0.22em] uppercase text-stoneMuted font-sans"></p>
+          <h1 id="ls-title" class="font-serif text-4xl sm:text-6xl font-light text-ink leading-none"></h1>
+          <p class="text-[10px] tracking-[0.2em] uppercase text-crimson font-sans pt-2">Scroll down to watch &amp; explore &darr;</p>
+        </div>
+      </div>
+
+      <div class="parchment-veil w-full pt-12 pb-28 px-5 sm:px-10 lg:px-16">
+        <div id="landscape-content" class="max-w-5xl mx-auto space-y-12"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. JOURNEY MAP & TIMELINE OVERLAY (2022–2026) ==================== -->
+  <section id="journey-overlay" class="parchment-chamber selectable z-[70]" role="dialog" aria-modal="true" aria-label="Journey Map and Timeline">
+    <div class="max-w-5xl mx-auto px-6 sm:px-10 py-14 sm:py-20 space-y-12">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6">
+        <div>
+          <p class="text-[10px] tracking-[0.24em] uppercase text-crimson font-sans">Chronological Path &middot; 2022 – 2026</p>
+          <h2 class="font-serif text-5xl sm:text-6xl font-light text-ink leading-none mt-1">The Journey</h2>
+          <p class="font-serif italic text-xl text-stoneMuted mt-1">Cinema &amp; Software Engineering evolving side by side — click any milestone to enter.</p>
+        </div>
+        <button id="close-journey-btn" type="button" class="editorial-link text-[11px] tracking-[0.2em] uppercase text-ink font-sans">
+          &larr; Return to 3D World (Esc)
+        </button>
+      </div>
+      <div id="journey-timeline-list" class="relative pl-6 sm:pl-10 border-l border-hairline space-y-8"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. FILMOGRAPHY & SCREENING ROOM OVERLAY ==================== -->
+  <section id="films-overlay" class="parchment-chamber selectable z-[70]" role="dialog" aria-modal="true" aria-label="Filmography and Screening Room">
+    <div class="max-w-5xl mx-auto px-6 sm:px-10 py-14 sm:py-20 space-y-12">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6">
+        <div>
+          <p class="text-[10px] tracking-[0.24em] uppercase text-crimson font-sans">Selected Works &middot; Sazzz Niziyan</p>
+          <h2 class="font-serif text-5xl sm:text-6xl font-light text-ink leading-none mt-1">Filmography &amp; Screening Room</h2>
+          <p class="font-serif italic text-xl text-stoneMuted mt-1">Independent narrative shorts, travel essays, and visual studies — all playable in-place.</p>
+        </div>
+        <button id="close-films-btn" type="button" class="editorial-link text-[11px] tracking-[0.2em] uppercase text-ink font-sans">
+          &larr; Return to 3D World (Esc)
+        </button>
+      </div>
+      <div id="films-archive-body" class="space-y-14"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 8. ENGINEERING & RESUME DOSSIER OVERLAY ==================== -->
+  <section id="engineering-overlay" class="parchment-chamber selectable z-[70]" role="dialog" aria-modal="true" aria-label="Software Engineering and Resume">
+    <div class="max-w-5xl mx-auto px-6 sm:px-10 py-14 sm:py-20 space-y-12">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6">
+        <div>
+          <p class="text-[10px] tracking-[0.24em] uppercase text-crimson font-sans">Full Stack, Backend Systems, Cloud &amp; GenAI</p>
+          <h2 class="font-serif text-5xl sm:text-6xl font-light text-ink leading-none mt-1">Software Engineering</h2>
+          <p class="font-serif italic text-xl text-stoneMuted mt-1">Production SaaS platforms, high-throughput Rust/Node APIs, and AI pipelines.</p>
+        </div>
+        <button id="close-engineering-btn" type="button" class="editorial-link text-[11px] tracking-[0.2em] uppercase text-ink font-sans">
+          &larr; Return to 3D World (Esc)
+        </button>
+      </div>
+      <div id="engineering-archive-body" class="space-y-12"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 9. CONTACT & RECRUITER BRIEF OVERLAY ==================== -->
+  <section id="contact-overlay" class="parchment-chamber selectable z-[80]" role="dialog" aria-modal="true" aria-label="Contact and Recruiter Brief">
+    <div class="max-w-4xl mx-auto px-6 sm:px-10 py-14 sm:py-20 space-y-10">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6">
+        <div>
+          <p class="text-[10px] tracking-[0.24em] uppercase text-stoneMuted font-sans">Direct Correspondence &amp; Recruiter Brief</p>
+          <h2 class="font-serif text-5xl sm:text-6xl font-light text-ink leading-none mt-1">Sajal Singh</h2>
+          <p class="font-serif italic text-xl text-stoneMuted mt-1">Sazzz Niziyan &middot; Filmmaker &amp; Software Engineer &middot; Lucknow, India</p>
+        </div>
+        <button id="close-contact-btn" type="button" class="editorial-link text-[11px] tracking-[0.2em] uppercase text-ink font-sans">
+          &larr; Close (Esc)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <a href="mailto:as3199432@gmail.com" class="p-5 bg-parchmentLight/85 border border-hairline hover:border-ink/40 transition-colors space-y-1">
+          <span class="text-[10px] tracking-[0.2em] uppercase text-stoneMuted font-sans">Email</span>
+          <p class="font-serif text-xl text-ink break-all">as3199432@gmail.com</p>
+        </a>
+        <a href="tel:+919555845349" class="p-5 bg-parchmentLight/85 border border-hairline hover:border-ink/40 transition-colors space-y-1">
+          <span class="text-[10px] tracking-[0.2em] uppercase text-stoneMuted font-sans">Phone</span>
+          <p class="font-serif text-xl text-ink">+91-9555845349</p>
+        </a>
+        <a href="https://github.com/SazzzNiziyan" target="_blank" rel="noopener noreferrer" class="p-5 bg-parchmentLight/85 border border-hairline hover:border-ink/40 transition-colors space-y-1">
+          <span class="text-[10px] tracking-[0.2em] uppercase text-stoneMuted font-sans">GitHub &#8599;</span>
+          <p class="font-serif text-xl text-ink">github.com/SazzzNiziyan</p>
+        </a>
+        <a href="https://linkedin.com/in/sajal1806" target="_blank" rel="noopener noreferrer" class="p-5 bg-parchmentLight/85 border border-hairline hover:border-ink/40 transition-colors space-y-1">
+          <span class="text-[10px] tracking-[0.2em] uppercase text-stoneMuted font-sans">LinkedIn &#8599;</span>
+          <p class="font-serif text-xl text-ink">linkedin.com/in/sajal1806</p>
+        </a>
+        <a href="https://www.youtube.com/@sazzz_niziyan" target="_blank" rel="noopener noreferrer" class="p-5 bg-parchmentLight/85 border border-hairline hover:border-ink/40 transition-colors space-y-1">
+          <span class="text-[10px] tracking-[0.2em] uppercase text-stoneMuted font-sans">YouTube &#8599;</span>
+          <p class="font-serif text-xl text-ink">@sazzz_niziyan</p>
+        </a>
+        <a href="https://www.instagram.com/sazzz_niziyan" target="_blank" rel="noopener noreferrer" class="p-5 bg-parchmentLight/85 border border-hairline hover:border-ink/40 transition-colors space-y-1">
+          <span class="text-[10px] tracking-[0.2em] uppercase text-stoneMuted font-sans">Instagram &#8599;</span>
+          <p class="font-serif text-xl text-ink">@sazzz_niziyan</p>
+        </a>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 border-y border-hairline py-6">
+        <button id="copy-pitch-btn" type="button" class="px-6 py-2.5 rounded-full bg-ink text-parchmentLight text-[11px] tracking-[0.18em] uppercase font-sans hover:bg-charcoal transition-colors">
+          Copy Portfolio Pitch
+        </button>
+        <button id="restart-experience-btn" type="button" class="editorial-link text-[11px] tracking-[0.18em] uppercase text-stoneMuted hover:text-ink font-sans">
+          Restart the Experience
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== JAVASCRIPT: WATERCOLOR SHADER ENGINE, SOUND & UI ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. VERIFIED CHAPTER DATA, LOCAL WATERCOLOR ASSETS & JOURNEY MILESTONES
+      ======================================================================= */
+      const CHAPTERS = [
+        {
+          id: 'unsettled',
+          roman: 'Chapter I',
+          title: 'Unsettled',
+          eyebrow: 'Independent Short Film · 2026 · 20m 14s · Hindi w/ English Subtitles · Written & Directed by Sajal Singh & Raja',
+          poem: 'Yellow fields hold what we leave behind,<br/>a single red rose waits in the city dusk —<br/><span class="mist-line">between both, a quiet choice to stay.</span>',
+          anchor: { x: 0, z: 0 },
+          particleColor: 0xC29B38,
+          envType: 'meadow',
+          planes: [
+            // City street diorama (user-painted) + the crouching man standing in front of his own paper-cut gap
+            { key: 'street', asset: 'assets/ch1-street.png', optional: true, maskMode: 2, x: -0.1, z: -1.8, w: 5.6, h: 4.34, maxH: 4.4, shadowLen: 0.2, shadowStrength: 0.3, contactStrength: 0.55 },
+            { key: 'crouch', asset: 'assets/ch1-crouch.png', optional: true, maskMode: 2, x: -0.58, z: 0.85, w: 2.14, h: 1.76, maxH: 1.8, shadowLen: 0.32, shadowStrength: 0.46, contactStrength: 0.72 },
+            { key: 'fg', asset: 'assets/ch1-fg.png', fallback: 'boy_balloon', maskMode: 2, x: -3.0, z: -0.6, w: 2.8, h: 3.3, maxH: 2.2 },
+            // Optional small standalone cutouts (skipped silently if the PNG is absent)
+            { key: 'prop1', asset: 'assets/ch1-prop1.png', optional: true, maskMode: 2, x: 2.9, z: 1.6, w: 1.6, h: 1.2, maxH: 1.2 },
+            { key: 'prop2', asset: 'assets/ch1-prop2.png', optional: true, maskMode: 2, x: 3.4, z: 3.4, w: 2.0, h: 1.5, maxH: 1.3 },
+            { key: 'prop3', asset: 'assets/ch1-prop3.png', optional: true, maskMode: 2, x: -3.6, z: 0.9, w: 1.0, h: 2.6, maxH: 1.3 },
+            // Shown ONLY if ch1-fg.png is missing (the painted cutout already contains the rose)
+            { key: 'rose', asset: null, onlyIfAssetMissing: 'fg', fallback: 'red_rose', maskMode: 1, x: 2.3, z: 2.8, w: 2.2, h: 2.2 }
+          ]
+        },
+        {
+          id: 'degree',
+          roman: 'Chapter II',
+          title: 'Degree',
+          eyebrow: '2025 · 9m 38s Narrative Short · Nominated, Ahmedabad International Film Festival · Winner, College Film Festival (Pixel8s)',
+          poem: 'What is weighed on a sheet of paper<br/>never measures the quiet sacrifice<br/><span class="mist-line">carried behind closed doors.</span>',
+          anchor: { x: 7, z: -2.5 },
+          particleColor: 0xD4A150,
+          envType: 'rain',
+          planes: [
+            // Rumi Darwaza street (back) + the coder at his desk standing just in front of his paper-cut gap
+            { key: 'rumi', asset: 'assets/ch2-rumi.png', optional: true, maskMode: 2, x: 0.41, z: -1.8, w: 5.0, h: 4.18, maxH: 4.3, shadowLen: 0.2, shadowStrength: 0.3, contactStrength: 0.55 },
+            { key: 'coder', asset: 'assets/ch2-coder.png', optional: true, maskMode: 2, x: 0.72, z: -1.28, w: 3.15, h: 2.13, maxH: 2.2, shadowLen: 0.26, shadowStrength: 0.42, contactStrength: 0.66 },
+            // The home (left) + the mother covering her face, in front of her own gap in the wall
+            { key: 'room', asset: 'assets/ch2-room.png', optional: true, maskMode: 2, x: -2.5, z: -0.6, w: 3.2, h: 2.5, maxH: 2.6, shadowLen: 0.22, shadowStrength: 0.32, contactStrength: 0.58 },
+            { key: 'mother', asset: 'assets/ch2-mother.png', optional: true, maskMode: 2, x: -1.87, z: -0.16, w: 1.35, h: 1.67, maxH: 1.75, shadowLen: 0.3, shadowStrength: 0.45, contactStrength: 0.72 },
+            // Optional small standalone cutouts (skipped silently if the PNG is absent)
+            { key: 'prop1', asset: 'assets/ch2-prop1.png', optional: true, maskMode: 2, x: 3.0, z: 2.0, w: 2.0, h: 1.8, maxH: 1.3 },
+            { key: 'prop2', asset: 'assets/ch2-prop2.png', optional: true, maskMode: 2, x: 2.2, z: 3.6, w: 1.3, h: 1.2, maxH: 1.2 }
+          ]
+        },
+        {
+          id: 'bithoor',
+          roman: 'Chapter III',
+          title: 'Bithoor: My Last Vlog',
+          eyebrow: '2026 · 5m 38s Personal Travel Essay · Valmiki Ashram & Ganges Ghats, Kanpur',
+          poem: 'Even in the quietest middle of the river,<br/>the current never stops moving —<br/><span class="mist-line">to pause is human; to freeze is not.</span>',
+          anchor: { x: 14, z: 14 }, // II -> III: III arrives far IN FRONT (+z); II shrinks away behind it
+          scale: 1.2,               // III is drawn 20% larger so it reads nearer than II
+          particleColor: 0xD98B38,
+          envType: 'river',
+          planes: [
+            { key: 'bg', asset: 'assets/ch3-bg.png', fallback: 'bithoor_bg', maskMode: 0, x: 0.6, z: -4.4, w: 7.0, h: 3.5, maxH: 3.6 },
+            // Cremation ghat diorama (user-painted): steps, the burning pyre, shrine, wall and trees
+            { key: 'pyre', asset: 'assets/ch3-pyre.png', optional: true, maskMode: 2, x: 0.9, z: -1.2, w: 5.4, h: 2.77, maxH: 2.9, shadowLen: 0.2, shadowStrength: 0.3, contactStrength: 0.58 },
+            { key: 'fg', asset: 'assets/ch3-fg.png', fallback: 'river_boat', maskMode: 2, x: -1.5, z: 1.4, w: 2.3, h: 2.1, maxH: 2.2 },
+            // Optional small standalone cutouts (skipped silently if the PNG is absent)
+            { key: 'prop2', asset: 'assets/ch3-prop2.png', optional: true, maskMode: 2, x: 3.3, z: 1.8, w: 2.0, h: 1.3, maxH: 1.3 }
+          ]
+        },
+        {
+          id: 'echo',
+          roman: 'Chapter IV',
+          title: 'Echo Frames & Check',
+          eyebrow: '2024–2025 · Micro-Cinema & Visual Studies · Shot on Samsung Galaxy S21 FE 5G',
+          poem: 'Every quiet object remembers the hand<br/>that once held it warm —<br/><span class="mist-line">stories live where words fall silent.</span>',
+          anchor: { x: 20, z: -21 }, // III -> IV: crane up & dive into depth (-z); kept clear of Chapter II's cards
+          particleColor: 0xE09C44,
+          envType: 'rain',
+          planes: [
+            { key: 'bg', asset: 'assets/ch4-bg.png', fallback: 'twilight_arch', maskMode: 0, x: 0.5, z: -4.4, w: 7.0, h: 3.5, maxH: 3.6 },
+            // THE LETTER (user-painted): wall + gate (back) and the post box with the man posting a letter (front)
+            { key: 'gate', asset: 'assets/ch4-gate.png', optional: true, maskMode: 2, x: -0.39, z: -1.4, w: 5.2, h: 3.01, maxH: 3.1, shadowLen: 0.2, shadowStrength: 0.3, contactStrength: 0.56 },
+            { key: 'letter', asset: 'assets/ch4-letter.png', optional: true, maskMode: 2, x: -0.94, z: -0.79, w: 3.06, h: 2.46, maxH: 2.5, shadowLen: 0.28, shadowStrength: 0.44, contactStrength: 0.7 },
+            { key: 'fg', asset: 'assets/ch4-fg.png', fallback: 'candle_horse', maskMode: 2, x: 2.3, z: 1.4, w: 2.5, h: 2.5, maxH: 2.2 },
+            // Optional small standalone cutouts (skipped silently if the PNG is absent)
+            { key: 'prop1', asset: 'assets/ch4-prop1.png', optional: true, maskMode: 2, x: -2.8, z: 3.3, w: 1.1, h: 1.5, maxH: 1.3 },
+            { key: 'prop2', asset: 'assets/ch4-prop2.png', optional: true, maskMode: 2, x: 3.1, z: 3.6, w: 1.4, h: 0.8, maxH: 0.8 }
+          ]
+        },
+        {
+          id: 'code',
+          roman: 'Chapter V',
+          title: 'Architecture & Code',
+          eyebrow: 'Software Engineer · Full Stack, Backend Systems, Cloud & GenAI · Lucknow, India',
+          poem: 'Fifty thousand requests across stone and wire,<br/>built with the same patience as a single frame —<br/><span class="mist-line">craft in cinema, precision in code.</span>',
+          anchor: { x: 1, z: -23 }, // IV -> V: right-to-left travel (+x -> -x) with its own pacing
+          particleColor: 0xD2CFC5,
+          envType: 'valley',
+          planes: [
+            { key: 'bg', asset: 'assets/ch5-bg.png', fallback: 'viaduct', maskMode: 0, x: 0.6, z: -4.4, w: 10.0, h: 4.6, maxH: 5.0 },
+            { key: 'mid', asset: 'assets/ch5-mid.png', fallback: 'gomti_skyline', maskMode: 0, x: 1.9, z: -0.6, w: 4.2, h: 4.6, maxH: 2.5 },
+            { key: 'fg', asset: 'assets/ch5-fg.png', fallback: 'meadow_grass', maskMode: 2, x: 0.2, z: 2.0, w: 2.5, h: 2.6, maxH: 2.2 },
+            // Optional small standalone cutouts (skipped silently if the PNG is absent)
+            { key: 'prop1', asset: 'assets/ch5-prop1.png', optional: true, maskMode: 2, x: -3.0, z: 3.5, w: 2.0, h: 1.3, maxH: 1.3 },
+            { key: 'prop2', asset: 'assets/ch5-prop2.png', optional: true, maskMode: 2, x: 3.4, z: 2.0, w: 1.3, h: 1.6, maxH: 1.3 }
+          ]
+        }
+      ];
+
+      const JOURNEY_MILESTONES = [
+        { year: '2022', tag: 'Education', title: 'B.Tech in Computer Science & Engineering', desc: 'Babu Banarasi Das Northern India Institute of Technology (AKTU), Lucknow, India (2022–2026).', chIndex: 4 },
+        { year: '2024', tag: 'Cinema', title: 'CHECK — Short Film (1m 19s)', desc: 'Early chiaroscuro short film shot on Samsung Galaxy S21 FE 5G exploring tension through chess and shadow.', chIndex: 3 },
+        { year: 'Mar 2025', tag: 'Cinema · Awards', title: 'DEGREE — Nominated at AIFF & College Winner', desc: '9m 38s dual-timeline narrative short. Nominated at Ahmedabad International Film Festival & Winner at College Film Festival (Pixel8s).', chIndex: 1 },
+        { year: 'Jun–Aug 2025', tag: 'Cinema', title: 'Echo Frames Visual Series & Breakdown', desc: 'Minimal-dialogue visual essays (When Toys Become Strangers + 5 Video Creation Secrets breakdown).', chIndex: 3 },
+        { year: 'Sep 2025 – Present', tag: 'Engineering', title: 'Freelance Full Stack Developer (Remote)', desc: 'Delivered Fusion Office (70+ utilities) + React Native app; shipped production features for MariMail, MariBiz (3,226+ vendors), and NextMentor.', chIndex: 4 },
+        { year: '2026', tag: 'Cinema & Systems', title: 'Bithoor · SchemaFlow · DataSentinel · 50k req/s Rust API', desc: 'Filmed Bithoor travel essay; built SchemaFlow (19,475 req/s), DataSentinel (130+ tests), Auction Marketplace, and placed 5th in Sheryians API Competition (50,000+ req/s Rust + PostgreSQL).', chIndex: 2 },
+        { year: 'Aug 2026', tag: 'Cinema', title: 'UNSETTLED — 20m Independent Short Film', desc: 'Quiet psychological study contrasting rural golden mustard fields with a single red rose in twilight Lucknow.', chIndex: 0 }
+      ];
+
+      /* =======================================================================
+         2. HIGH-RESOLUTION PAINTERLY CANVAS FALLBACKS & BESPOKE FOREGROUNDS
+      ======================================================================= */
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function washPoly(ctx, pts, rgb, layers, alpha, rand) {
+        for (let l = 0; l < layers; l++) {
+          ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${(alpha * (0.7 + rand() * 0.6)).toFixed(3)})`;
+          ctx.beginPath();
+          pts.forEach((p, i) => {
+            const jx = (rand() - 0.5) * 14;
+            const jy = (rand() - 0.5) * 14;
+            if (i === 0) ctx.moveTo(p[0] + jx, p[1] + jy);
+            else ctx.lineTo(p[0] + jx, p[1] + jy);
+          });
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      function createFallbackWatercolor(type) {
+        const c = document.createElement('canvas');
+        c.width = 768;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        const rand = mulberry32(type.length * 919 + 42);
+
+        if (type === 'boy_balloon') {
+          c.width = 512; c.height = 640;
+          // Painterly boy silhouette holding crimson red balloon looking toward city
+          washPoly(ctx, [[220, 595], [228, 370], [285, 370], [295, 595]], [42, 46, 54], 16, 0.11, rand);
+          washPoly(ctx, [[232, 315], [256, 285], [280, 315], [276, 365], [236, 365]], [52, 48, 46], 14, 0.11, rand);
+          // Backpack
+          washPoly(ctx, [[202, 385], [235, 385], [235, 475], [200, 470]], [84, 72, 62], 14, 0.1, rand);
+          // Delicate string up to crimson balloon
+          ctx.strokeStyle = 'rgba(42,38,34,0.65)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(286, 435); ctx.quadraticCurveTo(325, 310, 345, 195); ctx.stroke();
+          // Glowing watercolor crimson red balloon
+          for (let i = 0; i < 20; i++) {
+            ctx.fillStyle = `rgba(${168 + Math.round(rand()*26)}, ${40 + Math.round(rand()*16)}, ${38 + Math.round(rand()*14)}, 0.11)`;
+            ctx.beginPath();
+            ctx.ellipse(345 + (rand()-0.5)*10, 142 + (rand()-0.5)*10, 48 + rand()*10, 58 + rand()*10, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Specular paper highlight on balloon
+          ctx.fillStyle = 'rgba(248, 244, 236, 0.45)';
+          ctx.beginPath(); ctx.ellipse(328, 122, 11, 18, -0.3, 0, Math.PI * 2); ctx.fill();
+          return c;
+        }
+
+        if (type === 'study_desk') {
+          // Warm lamp-lit student study desk, exam papers & spectacles
+          washPoly(ctx, [[70, 360], [690, 360], [720, 480], [40, 480]], [112, 82, 58], 16, 0.1, rand);
+          washPoly(ctx, [[220, 330], [440, 325], [465, 415], [200, 415]], [238, 234, 222], 14, 0.12, rand);
+          // Warm desk lamp glow
+          const grad = ctx.createRadialGradient(540, 210, 15, 540, 260, 210);
+          grad.addColorStop(0, 'rgba(232, 178, 72, 0.72)');
+          grad.addColorStop(1, 'rgba(232, 178, 72, 0)');
+          ctx.fillStyle = grad; ctx.fillRect(320, 40, 440, 440);
+          // Spectacles ink outline
+          ctx.strokeStyle = 'rgba(38,34,30,0.75)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(310, 372, 18, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(356, 372, 18, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(328, 372); ctx.lineTo(338, 372); ctx.stroke();
+          return c;
+        }
+
+        if (type === 'river_boat') {
+          // Wooden Ganges river boat & marigold petals
+          washPoly(ctx, [[90, 335], [660, 330], [580, 430], [170, 430]], [96, 72, 54], 18, 0.1, rand);
+          washPoly(ctx, [[40, 420], [720, 420], [740, 485], [20, 485]], [82, 134, 146], 14, 0.08, rand);
+          for (let i = 0; i < 45; i++) {
+            ctx.fillStyle = `rgba(226, ${138 + Math.round(rand()*40)}, 36, 0.45)`;
+            ctx.beginPath();
+            ctx.arc(100 + rand() * 560, 425 + rand() * 50, 3 + rand() * 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          return c;
+        }
+
+        if (type === 'candle_horse') {
+          // Glowing wax candle & wooden toy horse
+          const g = ctx.createRadialGradient(230, 195, 10, 230, 195, 175);
+          g.addColorStop(0, 'rgba(238, 172, 62, 0.78)');
+          g.addColorStop(1, 'rgba(238, 172, 62, 0)');
+          ctx.fillStyle = g; ctx.fillRect(40, 20, 380, 380);
+          washPoly(ctx, [[210, 225], [250, 225], [252, 465], [208, 465]], [232, 224, 208], 14, 0.12, rand);
+          washPoly(ctx, [[230, 145], [246, 200], [230, 222], [214, 200]], [244, 152, 42], 14, 0.14, rand);
+          // Wooden toy horse
+          washPoly(ctx, [[375, 345], [565, 345], [585, 455], [355, 455]], [136, 94, 62], 16, 0.1, rand);
+          washPoly(ctx, [[375, 265], [435, 250], [442, 355], [382, 355]], [126, 86, 56], 14, 0.1, rand);
+          return c;
+        }
+
+        if (type === 'meadow_grass') {
+          // Wild golden & sage meadow grass ridge (like reference screenshot #2)
+          washPoly(ctx, [[30, 460], [180, 275], [420, 265], [640, 295], [740, 460]], [168, 144, 82], 18, 0.09, rand);
+          washPoly(ctx, [[120, 460], [320, 255], [560, 240], [720, 460]], [102, 136, 86], 18, 0.085, rand);
+          for (let i = 0; i < 160; i++) {
+            const x = 40 + rand() * 680;
+            const y = 310 + rand() * 145;
+            ctx.strokeStyle = rand() > 0.45 ? 'rgba(176, 134, 62, 0.45)' : 'rgba(84, 118, 68, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rand()-0.5)*24, y - 35 - rand()*65); ctx.stroke();
+          }
+          return c;
+        }
+
+        // Generic painterly atmospheric fallback for any external photo if offline/CORS fails
+        const palettes = {
+          mustard_fields: [[216, 178, 56], [134, 154, 76]],
+          lucknow_skyline: [[164, 136, 112], [116, 128, 142]],
+          red_rose: [[176, 42, 42], [72, 108, 64]],
+          samosa_shop: [[198, 128, 58], [112, 86, 68]],
+          rumi_darwaza: [[182, 144, 102], [124, 114, 106]],
+          bithoor_mid: [[78, 132, 142], [184, 148, 108]],
+          bithoor_bg: [[148, 166, 158], [182, 156, 124]],
+          chess_set: [[94, 66, 46], [202, 174, 134]],
+          twilight_arch: [[62, 72, 96], [186, 134, 72]],
+          viaduct: [[86, 98, 112], [126, 146, 122]],
+          gomti_skyline: [[112, 134, 156], [154, 162, 166]]
+        };
+        const pal = palettes[type] || [[134, 148, 126], [174, 154, 118]];
+        washPoly(ctx, [[40, 480], [40, 160], [380, 120], [720, 170], [720, 480]], pal[0], 20, 0.08, rand);
+        washPoly(ctx, [[100, 480], [220, 220], [540, 210], [660, 480]], pal[1], 18, 0.08, rand);
+        return c;
+      }
+
+      /* =======================================================================
+         3. REAL PHOTOGRAPHIC-TO-WATERCOLOR GLSL SHADERS (WITH CURSOR BRUSH TRAIL)
+      ======================================================================= */
+      const watercolorVertexShader = `
+        uniform float uTime;
+        uniform float uHover;
+        uniform float uPopUp;
+        uniform float uCurl;
+        varying vec2 vUv;
+
+        void main() {
+          vUv = uv;
+          vec3 pos = position;
+
+          // Organic pop-up rise from ground plane
+          float easePop = smoothstep(0.0, 1.0, uPopUp);
+          pos.y *= mix(0.12, 1.0, easePop);
+          pos.z += (1.0 - easePop) * 0.55;
+          // pop-up paper curl: the sheet arrives bowed backwards and relaxes flat (quart.out)
+          pos.z -= uCurl * pos.y * uv.y * 0.34;
+
+          // Gentle water-ripple breeze & hover wobble
+          float topWeight = smoothstep(0.05, 0.95, uv.y);
+          float breeze = sin(uTime * 1.35 + pos.x * 1.9 + pos.y * 1.5) * 0.025;
+          float wobble = sin(uTime * 2.6 + uv.x * 6.0 + uv.y * 4.0) * 0.016 * uHover;
+          pos.x += (breeze + wobble) * topWeight;
+          pos.z += cos(uTime * 1.7 + uv.x * 3.5) * (0.018 + 0.04 * uHover) * topWeight;
+
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+      `;
+
+      const watercolorFragmentShader = `
+        uniform sampler2D uMap;
+        uniform float uTime;
+        uniform float uReveal;
+        uniform float uOpacity;
+        uniform int uMaskMode;
+        uniform vec3 uMistColor;
+        uniform vec4 uTrailAB[24]; // xy = point, zw = previous point (segment)
+        uniform float uTrailStrength[24];
+        uniform float uDefocus;
+        varying vec2 vUv;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 3; i++) {
+            v += a * noise(p);
+            p *= 2.02;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          float n = fbm(vUv * 5.2 + vec2(1.7, 3.1));
+
+          // 0. Damp-brush stroke field: distance to the cursor's recent path SEGMENTS
+          //    (a lingering streak like a second glaze, not round blobs)
+          float stroke = 0.0;
+          for (int i = 0; i < 24; i++) {
+            float sa = uTrailStrength[i];
+            if (sa > 0.01) {
+              vec4 seg = uTrailAB[i];
+              vec2 a = seg.xy;
+              vec2 ab = seg.zw - a;
+              float hh = clamp(dot(vUv - a, ab) / max(dot(ab, ab), 0.000001), 0.0, 1.0);
+              float d = length(vUv - a - ab * hh);
+              float rad = 0.05 + 0.025 * sa;
+              float blob = smoothstep(rad, rad * 0.3, d + (n - 0.5) * 0.055);
+              stroke = max(stroke, blob * smoothstep(0.0, 0.4, sa));
+            }
+          }
+
+          // Subtle organic paper-wobble only where the brush is wet
+          vec2 wob = vec2(noise(vUv * 38.0 + uTime * 0.6), noise(vUv * 38.0 - uTime * 0.5)) - 0.5;
+          vec2 uv = vUv + wob * 0.0035 * stroke;
+
+          // 1. Watercolor wash smoothing — tight for custom PNG art, wider when defocused
+          float r0 = (uMaskMode == 3 ? 0.0011 : 0.0032) * (1.0 + uDefocus * 4.5);
+          vec2 px = vec2(r0, r0);
+          vec4 c0 = texture2D(uMap, uv);
+          vec4 c1 = texture2D(uMap, uv + vec2(px.x, 0.0));
+          vec4 c2 = texture2D(uMap, uv - vec2(px.x, 0.0));
+          vec4 c3 = texture2D(uMap, uv + vec2(0.0, px.y));
+          vec4 c4 = texture2D(uMap, uv - vec2(0.0, px.y));
+          vec4 c5 = texture2D(uMap, uv + px);
+          vec4 c6 = texture2D(uMap, uv - px);
+          vec4 c7 = texture2D(uMap, uv + vec2(px.x, -px.y));
+          vec4 c8 = texture2D(uMap, uv + vec2(-px.x, px.y));
+
+          // Alpha-weighted so transparent PNG pixels never bleed dark fringes into the wash
+          float w0 = 2.4 * c0.a, w1 = c1.a, w2 = c2.a, w3 = c3.a, w4 = c4.a;
+          float w5 = 0.65 * c5.a, w6 = 0.65 * c6.a, w7 = 0.65 * c7.a, w8 = 0.65 * c8.a;
+          float wSum = w0 + w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8;
+          vec3 wash = (c0.rgb * w0 + c1.rgb * w1 + c2.rgb * w2 + c3.rgb * w3 + c4.rgb * w4
+                     + c5.rgb * w5 + c6.rgb * w6 + c7.rgb * w7 + c8.rgb * w8) / max(wSum, 0.0001);
+
+          // 2. Wet-Edge Pigment Pooling (Sobel Edge Darkening)
+          float gx = length(c1.rgb - c2.rgb) * min(c1.a, c2.a);
+          float gy = length(c3.rgb - c4.rgb) * min(c3.a, c4.a);
+          float edge = clamp(sqrt(gx * gx + gy * gy) * 2.2, 0.0, 0.42);
+          wash *= (1.0 - edge * 0.48);
+
+          // 3. Cold-Pressed Paper Grain & Granulation
+          float paper = fbm(vUv * 26.0);
+          wash *= mix(0.93, 1.04, paper);
+
+          // 4. Organic Torn-Paper & Sky-Cutout Alpha Mask (ZERO hard rectangular boxes)
+          float alpha = c0.a;
+
+          if (uMaskMode == 0) {
+            // Horizon landscape cutout: ragged torn-paper sides & soft sky fade
+            float leftEdge = smoothstep(0.03, 0.17, vUv.x + (n - 0.5) * 0.18);
+            float rightEdge = smoothstep(0.03, 0.17, (1.0 - vUv.x) + (n - 0.5) * 0.18);
+            float bottomEdge = smoothstep(0.0, 0.06, vUv.y + (n - 0.5) * 0.05);
+            float topEdge = smoothstep(0.04, 0.24, (1.0 - vUv.y) + (n - 0.5) * 0.24);
+            // Gently dissolve bright flat sky pixels near top
+            float lumaSky = dot(c0.rgb, vec3(0.299, 0.587, 0.114));
+            float skyFade = 1.0 - smoothstep(0.68, 0.94, lumaSky) * smoothstep(0.42, 0.88, vUv.y);
+            alpha *= leftEdge * rightEdge * bottomEdge * topEdge * clamp(skyFade + 0.18, 0.0, 1.0);
+          } else if (uMaskMode == 1) {
+            // Radial botanical watercolor cutout (Red Rose)
+            float d = length(vUv - vec2(0.5, 0.5));
+            alpha *= smoothstep(0.49, 0.28, d + (n - 0.5) * 0.16);
+          } else if (uMaskMode == 2) {
+            // Bespoke canvas alpha cutout
+            alpha *= smoothstep(0.04, 0.16, c0.a);
+          } else {
+            // Mode 3 — custom painted PNG cutout: keep the artist's alpha exactly,
+            // only a hair-thin organic guard at the texture border (never a visible box)
+            float gx0 = min(vUv.x, 1.0 - vUv.x);
+            float gy0 = min(vUv.y, 1.0 - vUv.y);
+            alpha *= smoothstep(0.0, 0.012, min(gx0, gy0) + (n - 0.5) * 0.004);
+          }
+
+          // Entry reveal: spreading water-droplet noise mask (mist -> paint)
+          // Ink reveal (as in the reference): the paper is present at once, colour spreads in from
+          // water-droplet fronts seeded near the base, with a faint darker wet edge at the front
+          float drop = fbm(vUv * 3.4 + vec2(7.3, 2.1)) * 0.6 + noise(vUv * 14.0) * 0.2 + vUv.y * 0.2;
+          float rv = clamp(uReveal, 0.0, 1.0);
+          float inked = smoothstep(drop - 0.1, drop + 0.05, rv * 1.3 - 0.15);
+          alpha *= 1.0 - uDefocus * 0.3;
+          if (alpha < 0.025) discard;
+
+          // 5. Light paper mist at rest (art stays crisp & recognisable); defocused layers fog more
+          float luma = dot(wash, vec3(0.299, 0.587, 0.114));
+          float veil = 0.1 + uDefocus * 0.45;
+          vec3 rest = mix(mix(vec3(luma), wash, 0.88), uMistColor, veil);
+          // Under the damp brush: a second glaze — richer, deeper pigment with a darker wet rim
+          vec3 glaze = mix(vec3(luma), wash, 1.3) * 0.985;
+          float wetRim = smoothstep(0.12, 0.45, stroke) * (1.0 - smoothstep(0.45, 0.9, stroke));
+          glaze *= 1.0 - wetRim * 0.09;
+          vec3 finalColor = clamp(mix(rest, glaze, stroke), 0.0, 1.0);
+          vec3 paperTone = mix(uMistColor * 1.025, rest, 0.08);
+          float inkFront = smoothstep(0.05, 0.5, inked) * (1.0 - smoothstep(0.5, 0.98, inked));
+          finalColor = mix(paperTone, finalColor, inked) * (1.0 - inkFront * 0.1);
+          gl_FragColor = vec4(finalColor, alpha * uOpacity);
+        }
+      `;
+
+      /* =======================================================================
+         4. THREE.JS 3D SCENE, TEXTURE LOADER & RENDER LOOP
+      ======================================================================= */
+      let scene, camera, renderer, raycaster;
+      const TRAIL_N = 24;
+      // Camera rides along the chapter anchors (piecewise-linear), so chapters can have uneven spacing
+      // Each transition has its own choreography so the journey never feels repetitive:
+      //   I->II          : steady glide to the right
+      //   II->III        : camera backs out of the screen (+z) and right, so III arrives in front of II
+      //   III->IV        : crane up & back (camera rises out of the screen on +y/+z), then dives into -z, slightly -x
+      //   IV->V          : right-to-left travel (+x -> -x), slow-fast-slow pacing with a gentle dip
+      const TRANSITIONS = [
+        { ease: 'linear', lift: 0, pull: 0 },
+        { ease: 'inOutCubic', lift: 0.9, pull: 0 },   // II -> III: camera backs out (+z) & right; III slides in front of II
+        { ease: 'dive', lift: 3.4, pull: 2.6 },
+        { ease: 'inOutCubic', lift: -0.35, pull: 0 }
+      ];
+      const anchorVec = { x: 0, z: 0, lift: 0, pull: 0 };
+      function easeSeg(kind, f) {
+        if (kind === 'dive') return f * f * f * (f * (f * 6 - 15) + 10); // smootherstep: hang, then plunge, then settle
+        if (kind === 'inOutCubic') return f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
+        return f;
+      }
+      function anchorAt(p) {
+        const last = CHAPTERS.length - 1;
+        const q = Math.max(0, Math.min(last, p));
+        const i0 = Math.min(last - 1, Math.floor(q));
+        const f = q - i0;
+        const tr = TRANSITIONS[i0] || TRANSITIONS[0];
+        const fe = easeSeg(tr.ease, f);
+        const a = CHAPTERS[i0].anchor, b = CHAPTERS[i0 + 1].anchor;
+        anchorVec.x = a.x + (b.x - a.x) * fe;
+        anchorVec.z = a.z + (b.z - a.z) * fe;
+        // vertical arc peaks early (the move starts high, above the scene) and returns to eye level
+        anchorVec.lift = tr.lift * Math.sin(Math.PI * Math.pow(f, 0.7));
+        // pull back out of the screen (+z) at the start, before diving forward
+        anchorVec.pull = tr.pull * Math.sin(Math.PI * f) * (1 - f) * 1.6;
+        return anchorVec;
+      }
+      let lastHitMesh = null;
+      let cursorOverArt = false;
+      let pinHalfCache = 0;
+      const chapterGroups = [];
+      const interactiveMeshes = [];
+      const particleSystems = [];
+      const textureCache = {};
+      const panoImageCache = {};
+
+      let preloaderDone = false;
+      let scrollProgress = 0.0;
+      let targetScroll = 0.0;
+      let currentChapter = 0;
+      let activeOverlay = null;
+      let hasInteracted = false;
+
+      const mouseNDC = { x: 0, y: 0 };
+      const smoothMouse = { x: 0, y: 0 };
+      const pointerPx = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
+
+      /* ---- Local watercolor PNG cutout pipeline ----------------------------------
+         Each plane loads assets/chN-{bg|mid|fg}.png. PNGs that already carry alpha are
+         kept EXACTLY as painted (only empty margins are trimmed so the painting stands
+         on y = 0). Opaque renders on cream paper are keyed: the #E7E7E0 paper connected
+         to the image border is flood-filled out with a soft colour-to-alpha ramp, so
+         interior paper-white highlights stay opaque. If a file is missing (or the page
+         is opened via file://, where browsers block WebGL from reading local images),
+         the plane falls back to a quiet painted placeholder and a console note says why. */
+      const PAPER_RGB = [231, 231, 224];
+      let fileProtocolWarned = false;
+
+      function fallbackTexture(planeDef) {
+        const c = createFallbackWatercolor(planeDef.fallback);
+        const tex = new THREE.CanvasTexture(c);
+        tex.minFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        return { tex, img: c, fromAsset: false, aspect: c.height / c.width };
+      }
+
+      function paperAlpha(r, g, b) {
+        // Minimum alpha needed so that pixel = a * pigment + (1 - a) * paper
+        let k = 0;
+        const v = [r, g, b];
+        for (let ci = 0; ci < 3; ci++) {
+          const p0 = PAPER_RGB[ci];
+          const kc = v[ci] < p0 ? (p0 - v[ci]) / p0 : (v[ci] - p0) / (255 - p0);
+          if (kc > k) k = kc;
+        }
+        return k;
+      }
+
+      function prepareCutout(img) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const sc = Math.min(1, 1800 / Math.max(iw, ih));
+        const w = Math.max(1, Math.round(iw * sc));
+        const h = Math.max(1, Math.round(ih * sc));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const id = ctx.getImageData(0, 0, w, h); // throws SecurityError when tainted (file://)
+        const d = id.data;
+        const N = w * h;
+
+        // Does the PNG already carry real transparency?
+        let soft = 0;
+        for (let i = 0; i < N; i += 7) if (d[i * 4 + 3] < 250) soft++;
+        const hasAlpha = soft > (N / 7) * 0.01;
+
+        if (!hasAlpha) {
+          // Flood-fill near-paper pixels from the border, then colour-to-alpha only those.
+          const kArr = new Float32Array(N);
+          for (let i = 0; i < N; i++) kArr[i] = paperAlpha(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
+          const SEED = 0.26;
+          const bgMask = new Uint8Array(N);
+          const stack = new Int32Array(N);
+          let sp = 0;
+          const push = (i) => { if (!bgMask[i] && kArr[i] < SEED) { bgMask[i] = 1; stack[sp++] = i; } };
+          for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+          for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+          while (sp > 0) {
+            const i = stack[--sp];
+            const x = i % w;
+            if (x > 0) push(i - 1);
+            if (x < w - 1) push(i + 1);
+            if (i >= w) push(i - w);
+            if (i < N - w) push(i + w);
+          }
+          for (let i = 0; i < N; i++) {
+            if (!bgMask[i]) continue;
+            const k = kArr[i];
+            const o = i * 4;
+            if (k < 0.02) { d[o + 3] = 0; continue; }
+            // Recover the pure pigment colour, then ease alpha so washes feather softly
+            for (let ci = 0; ci < 3; ci++) {
+              const p0 = PAPER_RGB[ci];
+              d[o + ci] = Math.max(0, Math.min(255, Math.round((d[o + ci] - p0 * (1 - k)) / k)));
+            }
+            const t = Math.min(1, (k - 0.02) / (SEED - 0.02));
+            d[o + 3] = Math.round(255 * t * t * (3 - 2 * t));
+          }
+          ctx.putImageData(id, 0, 0);
+        }
+
+        // Trim empty margins so the painted base sits exactly on the stage (y = 0)
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+        for (let y = 0; y < h; y++) {
+          const row = y * w;
+          for (let x = 0; x < w; x++) {
+            if (d[(row + x) * 4 + 3] > 10) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX < 0) throw new Error('empty image');
+        const pad = Math.round(Math.max(w, h) * 0.012);
+        minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+        maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + 1); // no pad below the base
+        const cw = maxX - minX + 1, chh = maxY - minY + 1;
+        const out = document.createElement('canvas');
+        out.width = cw; out.height = chh;
+        out.getContext('2d').drawImage(c, minX, minY, cw, chh, 0, 0, cw, chh);
+        return out;
+      }
+
+      function loadPlaneTexture(planeDef) {
+        return new Promise((resolve) => {
+          if (!planeDef.asset) { resolve(fallbackTexture(planeDef)); return; }
+          const img = new Image();
+          img.decoding = 'async';
+          let settled = false;
+          let timer = null;
+          const fail = (why) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (planeDef.optional) { resolve({ skip: true, fromAsset: false }); return; }
+            if (location.protocol === 'file:') {
+              if (!fileProtocolWarned) {
+                fileProtocolWarned = true;
+                console.warn('[watercolor] Browsers block WebGL from reading local images over file://. ' +
+                  'Serve this folder instead, e.g. "npx serve ." or "python -m http.server 8080", then open http://localhost:8080/');
+              }
+            } else {
+              console.warn('[watercolor] Using placeholder for ' + planeDef.asset + ' (' + why + ')');
+            }
+            resolve(fallbackTexture(planeDef));
+          };
+          timer = setTimeout(() => fail('timeout'), 8000);
+          img.onload = () => {
+            if (settled) return;
+            let cut;
+            try { cut = prepareCutout(img); } catch (err) { fail(err && err.name ? err.name : 'decode'); return; }
+            settled = true;
+            clearTimeout(timer);
+            const tex = new THREE.CanvasTexture(cut);
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+            tex.anisotropy = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
+            resolve({ tex, img: cut, fromAsset: true, aspect: cut.height / cut.width });
+          };
+          // Prefer the compact WebP painting; fall back to a PNG of the same name
+          const candidates = [planeDef.asset.replace(/\.png$/i, '.webp'), planeDef.asset];
+          let ci = 0;
+          img.onerror = () => {
+            ci++;
+            if (!settled && ci < candidates.length) img.src = candidates[ci];
+            else fail('not found');
+          };
+          img.src = candidates[0];
+        });
+      }
+
+      // Ground shadows traced from each cutout's own silhouette (directional cast + contact)
+      const groundShadowVertex = `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `;
+      const groundShadowFragment = `
+        uniform sampler2D uMap;
+        uniform float uOpacity;
+        uniform float uSpan;
+        uniform float uBlur;
+        uniform float uFade;
+        uniform vec3 uColor;
+        varying vec2 vUv;
+        float sil(vec2 st) {
+          if (st.x < 0.0 || st.x > 1.0 || st.y < 0.0 || st.y > 1.0) return 0.0;
+          return texture2D(uMap, st).a;
+        }
+        void main() {
+          vec2 st = vec2(vUv.x, vUv.y * uSpan);
+          float r = uBlur * (0.3 + vUv.y * 1.4);
+          float a = sil(st) * 0.2;
+          a += (sil(st + vec2(r, 0.0)) + sil(st - vec2(r, 0.0)) + sil(st + vec2(0.0, r)) + sil(st - vec2(0.0, r))) * 0.12;
+          a += (sil(st + vec2(r, r) * 0.7) + sil(st - vec2(r, r) * 0.7) + sil(st + vec2(r, -r) * 0.7) + sil(st + vec2(-r, r) * 0.7)) * 0.08;
+          a *= mix(1.0, uFade, smoothstep(0.0, 1.0, vUv.y));
+          float m = a * uOpacity;
+          if (m < 0.004) discard;
+          gl_FragColor = vec4(uColor, m);
+        }
+      `;
+
+      function makeGroundShadow(tex, w, len, shear, span, blur, fade, strength) {
+        const geo = new THREE.PlaneGeometry(w, len, 8, 8);
+        geo.translate(0, len * 0.5, 0); // base edge on the object's foot line
+        const pos = geo.attributes.position;
+        for (let k = 0; k < pos.count; k++) pos.setX(k, pos.getX(k) + pos.getY(k) * shear);
+        pos.needsUpdate = true;
+        const mat = new THREE.ShaderMaterial({
+          uniforms: {
+            uMap: { value: tex },
+            uOpacity: { value: strength },
+            uSpan: { value: span },
+            uBlur: { value: blur },
+            uFade: { value: fade },
+            uColor: { value: new THREE.Color(0x24282C) }
+          },
+          vertexShader: groundShadowVertex,
+          fragmentShader: groundShadowFragment,
+          transparent: true,
+          depthWrite: false
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.rotation.x = -Math.PI / 2; // local +y -> world -z (falls away from the viewer)
+        mesh.renderOrder = -1;          // always drawn under the paintings
+        return { mesh, mat, strength };
+      }
+
+      // ---- Pop-up reveal choreography (studied from the reference's own timeline) ----
+      // default: card hinges up from the ground (-90deg -> 0, back.out overshoot), its curl relaxes
+      // (quart.out) and ink spreads colour over the paper; backdrops simply fade. Scrolling back
+      // hides pieces (0.5s) so they pop up again next time.
+      const REVEAL_ORDER = { bg: 0, rumi: 0, pyre: 1, gate: 1, letter: 6, mid: 1, room: 1, street: 2, prop1: 3, prop2: 4, prop3: 5, fg: 6, rose: 6, coder: 6, crouch: 7, mother: 7 };
+      const BACK_CARD_KEYS = new Set(['mid', 'street', 'rumi', 'room', 'pyre', 'gate']);
+      const GROUND_COLORS = ['#9aa86a', '#b39468', '#ad9c7c', '#8fa56b', '#a09e95'];
+      const HINGE_DUR = 2.6, CURL_DUR = 3.6, INK_DUR = 4.6, FADE_DUR = 2.4, HIDE_DUR = 0.5, STAGGER = 0.26;
+      const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+      const backOut = (x) => { const c1 = 1.55, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+      const quartOut = (x) => 1 - Math.pow(1 - x, 4);
+      const sineInOut = (x) => -(Math.cos(Math.PI * x) - 1) / 2;
+      let groundWashTex = null;
+      function makeGroundWashTex() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 256;
+        const g = c.getContext('2d');
+        let seed = 1806;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        for (let k = 0; k < 30; k++) {
+          const x = 256 + (rnd() - 0.5) * 300, y = 128 + (rnd() - 0.5) * 80;
+          const rx = 60 + rnd() * 130, ry = 22 + rnd() * 46;
+          g.save();
+          g.translate(x, y);
+          g.scale(rx, ry);
+          const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+          gr.addColorStop(0, 'rgba(255,255,255,0.10)');
+          gr.addColorStop(0.78, 'rgba(255,255,255,0.13)');
+          gr.addColorStop(0.9, 'rgba(255,255,255,0.20)'); // wet-edge pooling
+          gr.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = gr;
+          g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill();
+          g.restore();
+        }
+        // soft overall vignette so the wash never shows a rectangle
+        g.globalCompositeOperation = 'destination-in';
+        const v = g.createRadialGradient(256, 128, 40, 256, 128, 250);
+        v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.8, 'rgba(0,0,0,0.85)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = v;
+        g.save(); g.scale(1, 0.5); g.fillRect(0, 0, 512, 512); g.restore();
+        const tex = new THREE.CanvasTexture(c);
+        tex.minFilter = THREE.LinearFilter;
+        return tex;
+      }
+
+      async function initThreeWorld() {
+        const container = document.getElementById('webgl-container');
+        if (typeof THREE === 'undefined') return;
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xE7E7E0);
+        scene.fog = new THREE.FogExp2(0xE7E7E0, 0.019);
+
+        camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 160);
+        camera.position.set(-1.5, 3.8, 9.6);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+
+        raycaster = new THREE.Raycaster();
+        groundWashTex = makeGroundWashTex();
+
+        // Warm cold-pressed paper ground plane
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(240, 240),
+          new THREE.MeshBasicMaterial({ color: 0xE7E7E0 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        scene.add(ground);
+
+        // Preload all textures asynchronously
+        for (let i = 0; i < CHAPTERS.length; i++) {
+          const ch = CHAPTERS[i];
+          const group = new THREE.Group();
+          group.position.set(ch.anchor.x, 0, ch.anchor.z);
+          group.scale.setScalar(ch.scale || 1);
+          scene.add(group);
+
+          const meshRefs = [];
+          const loaded = await Promise.all(ch.planes.map((p) => loadPlaneTexture(p)));
+          const assetKeys = new Set(ch.planes.filter((p, k) => loaded[k].fromAsset).map((p) => p.key));
+
+          ch.planes.forEach((p, idx) => {
+            if (p.onlyIfAssetMissing && assetKeys.has(p.onlyIfAssetMissing)) return;
+            if (!loaded[idx] || loaded[idx].skip) return; // optional prop not supplied
+            const { tex, img, fromAsset, aspect } = loaded[idx];
+            if (p.key === 'mid' || !panoImageCache[i]) panoImageCache[i] = img;
+
+            // Size each plane to its painting's true proportions (no stretching)
+            let w = p.w, h = p.h;
+            const maskMode = fromAsset ? 3 : p.maskMode;
+            if (fromAsset) {
+              h = w * aspect;
+              if (p.maxH && h > p.maxH) { h = p.maxH; w = h / aspect; }
+            }
+
+            const trailArr = [];
+            const strArr = [];
+            for (let k = 0; k < TRAIL_N; k++) {
+              trailArr.push(new THREE.Vector4(-10, -10, -10, -10));
+              strArr.push(0.0);
+            }
+
+            const mat = new THREE.ShaderMaterial({
+              uniforms: {
+                uMap: { value: tex },
+                uTime: { value: 0 },
+                uHover: { value: 0 },
+                uPopUp: { value: 1.0 },
+                uCurl: { value: 0.0 },
+                uReveal: { value: 0.0 },
+                uOpacity: { value: 0.0 },
+                uMaskMode: { value: maskMode },
+                uMistColor: { value: new THREE.Color(0xE7E7E0) },
+                uTrailAB: { value: trailArr },
+                uTrailStrength: { value: strArr },
+                uDefocus: { value: 0 }
+              },
+              vertexShader: watercolorVertexShader,
+              fragmentShader: watercolorFragmentShader,
+              transparent: true,
+              depthWrite: false,
+              side: THREE.DoubleSide
+            });
+
+            const geo = new THREE.PlaneGeometry(w, h, 12, 12);
+            geo.translate(0, h * 0.5, 0); // pivot at the base: grounded at y = 0, pop-up grows from the stage
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(p.x, 0, p.z);
+            mesh.userData = { chIndex: i, mat, trailIdx: 0, lastUv: new THREE.Vector2(-10, -10), hasLast: false };
+            group.add(mesh);
+            interactiveMeshes.push(mesh);
+
+            // Directional cast shadow (light from front-left, falling back-right) + tight contact shadow
+            const cast = makeGroundShadow(tex, w, h * (p.shadowLen || 0.34), 1.15, 1.0, 0.007, 0.12, p.shadowStrength || 0.40);
+            cast.mesh.position.set(p.x, 0.006 + idx * 0.0015, p.z + 0.02);
+            group.add(cast.mesh);
+            const contact = makeGroundShadow(tex, w * 1.02, Math.min(0.26, h * 0.08), 0.35, 0.08, 0.012, 0.0, p.contactStrength || 0.62);
+            contact.mesh.position.set(p.x, 0.008 + idx * 0.0015, p.z + 0.06);
+            group.add(contact.mesh);
+
+            const dofW = p.key === 'bg' ? 0.35 : (BACK_CARD_KEYS.has(p.key) ? 0.6 : 1.0);
+
+            // Reveal order (back to front) on the scroll axis + a small time stagger, like the
+            // reference's per-object startAt frames on its camera path
+            const order = REVEAL_ORDER[p.key] != null ? REVEAL_ORDER[p.key] : 4;
+            const startAt = i - 0.62 + order * 0.07;
+            const revealType = p.key === 'bg' ? 'fade' : 'popup';
+
+            // Painted ground wash the card stands in (not for backdrops)
+            let ground = null;
+            if (revealType === 'popup') {
+              const gd = Math.max(0.5, Math.min(1.7, w * 0.3));
+              const gMat = new THREE.MeshBasicMaterial({ map: groundWashTex, color: new THREE.Color(GROUND_COLORS[i] || '#9aa86a'), transparent: true, opacity: 0, depthWrite: false });
+              ground = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.25, gd), gMat);
+              ground.rotation.x = -Math.PI / 2;
+              ground.position.set(p.x + w * 0.04, 0.003, p.z + gd * 0.22);
+              ground.renderOrder = -2;
+              ground.visible = false;
+              group.add(ground);
+            }
+            mesh.visible = false;
+            cast.mesh.visible = false;
+            contact.mesh.visible = false;
+            meshRefs.push({ mesh, mat, shadows: [cast, contact], hoverAmt: 0, dofW, startAt, order, revealType, ground, state: 'hidden', t0: 0 });
+          });
+
+          // 3D Ambient Drifting Watercolor Dust / Petal / Leaf Particles
+          const pCount = 32;
+          const pPos = new Float32Array(pCount * 3);
+          const pVel = [];
+          for (let k = 0; k < pCount; k++) {
+            pPos[k * 3] = (Math.random() - 0.5) * 8.0;
+            pPos[k * 3 + 1] = 0.5 + Math.random() * 4.4;
+            pPos[k * 3 + 2] = (Math.random() - 0.5) * 5.0;
+            pVel.push({
+              vx: (Math.random() - 0.5) * 0.007,
+              vy: i === 4 ? (0.004 + Math.random() * 0.005) : (-0.0025 + Math.random() * 0.0035),
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+          const pGeo = new THREE.BufferGeometry();
+          pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+          const pMat = new THREE.PointsMaterial({
+            color: ch.particleColor,
+            size: i === 4 ? 0.14 : 0.085,
+            transparent: true,
+            opacity: 0.58,
+            depthWrite: false
+          });
+          const pts = new THREE.Points(pGeo, pMat);
+          group.add(pts);
+          particleSystems.push({ pts, pVel });
+
+          chapterGroups.push({ group, meshRefs, anchor: ch.anchor });
+        }
+
+        animateThree();
+      }
+
+      const pinEl = document.getElementById('landscape-pin');
+      const poeticTrack = document.getElementById('poetic-track');
+      const scrubFill = document.getElementById('scrub-fill');
+      const railTitleNum = document.getElementById('rail-title-num');
+      const railTitleName = document.getElementById('rail-title-name');
+      const scrubTrackEl = document.getElementById('scrub-track');
+      const scrubBead = document.getElementById('scrub-bead');
+      const edgePrev = document.getElementById('edge-prev');
+      const edgeNext = document.getElementById('edge-next');
+      const clock = typeof THREE !== 'undefined' ? new THREE.Clock() : null;
+      const pinProjVec = typeof THREE !== 'undefined' ? new THREE.Vector3() : null;
+
+      function animateThree() {
+        requestAnimationFrame(animateThree);
+        if (!renderer || !scene || !camera) return;
+
+        const t = clock ? clock.getElapsedTime() : performance.now() * 0.001;
+
+        // Smooth spring inertia for scrollProgress & hover-panning
+        scrollProgress += (targetScroll - scrollProgress) * 0.052; // heavy, slow glide
+        smoothMouse.x += (mouseNDC.x - smoothMouse.x) * 0.048;
+        smoothMouse.y += (mouseNDC.y - smoothMouse.y) * 0.048;
+
+        // Diagonal travel (x = i*7, z = -i*2.5): the camera glides forward-right, the active chapter sits
+        // right of centre so ~1/3 of the previous painting stays visible on the left (behind the poem),
+        // and hovering left/right pans + yaws the wide canvas to bring ~half of the neighbour back.
+        const camAnchor = anchorAt(scrollProgress);
+        const baseCamX = camAnchor.x - 1.6;
+        const baseCamZ = 9.6 + camAnchor.z + camAnchor.pull;
+        const sway = Math.sin(scrollProgress * Math.PI) * 0.3;
+        camera.position.x = baseCamX + sway + smoothMouse.x * 1.3;
+        camera.position.y = 3.85 + Math.sin(scrollProgress * Math.PI * 0.5) * 0.2 + camAnchor.lift - smoothMouse.y * 0.32;
+        camera.position.z = baseCamZ;
+
+        const lookX = baseCamX + sway * 0.6 + smoothMouse.x * 2.0;
+        const lookZ = camAnchor.z - 1.4 - camAnchor.pull * 0.3;
+        camera.lookAt(lookX, 1.85, lookZ);
+
+        // Sync Left-Side Poetic Vertical Column
+        const entryH = window.innerWidth <= 768 ? 195 : 295;
+        poeticTrack.style.transform = `translateY(${-scrollProgress * entryH}px)`;
+
+        // Sync Bottom Interactive Swipe Rail & Edge Arrows
+        const pct = (scrollProgress / (CHAPTERS.length - 1)) * 100;
+        scrubFill.style.width = `${pct}%`;
+        scrubBead.style.left = `${pct}%`;
+        edgePrev.classList.toggle('is-disabled', scrollProgress < 0.08);
+        edgeNext.classList.toggle('is-disabled', scrollProgress > CHAPTERS.length - 1.08);
+
+        const nearest = Math.max(0, Math.min(CHAPTERS.length - 1, Math.round(scrollProgress)));
+        if (nearest !== currentChapter) {
+          currentChapter = nearest;
+          document.querySelectorAll('.rail-btn').forEach((btn) => {
+            const ch = parseInt(btn.getAttribute('data-ch'), 10);
+            btn.classList.toggle('text-ink', ch === currentChapter);
+            btn.classList.toggle('font-medium', ch === currentChapter);
+            btn.classList.toggle('text-stoneMuted', ch !== currentChapter);
+            if (ch === currentChapter) btn.setAttribute('aria-current', 'step');
+            else btn.removeAttribute('aria-current');
+          });
+          poeticTrack.querySelectorAll('.poetic-entry').forEach((el, k) => el.classList.toggle('is-current', k === currentChapter));
+          railTitleNum.textContent = CHAPTERS[currentChapter].roman;
+          railTitleName.textContent = CHAPTERS[currentChapter].title;
+          scrubTrackEl.setAttribute('aria-valuenow', String(currentChapter));
+          scrubTrackEl.setAttribute('aria-valuetext', CHAPTERS[currentChapter].roman + ': ' + CHAPTERS[currentChapter].title);
+          SoundEngine.setChapterEnv(CHAPTERS[currentChapter].envType);
+        }
+
+        // Raycast cursor onto 3D watercolor planes for the damp-brush streak
+        let hitMesh = null;
+        if (preloaderDone && !activeOverlay) {
+          raycaster.setFromCamera(mouseNDC, camera);
+          const hits = raycaster.intersectObjects(interactiveMeshes, false).filter((h) => h.object.visible);
+          if (lastHitMesh && (!hits.length || hits[0].object !== lastHitMesh)) lastHitMesh.userData.hasLast = false;
+          lastHitMesh = hits.length ? hits[0].object : null;
+          if (hits.length > 0 && hits[0].uv) {
+            hitMesh = hits[0].object;
+            const ud = hitMesh.userData;
+            const huv = hits[0].uv;
+            const moved = ud.hasLast ? ud.lastUv.distanceTo(huv) : 1;
+            if (moved > 0.012) {
+              const m = ud.mat;
+              const idx = ud.trailIdx;
+              // connect to the previous point unless the cursor jumped (new stroke)
+              const from = (ud.hasLast && moved < 0.16) ? ud.lastUv : huv;
+              m.uniforms.uTrailAB.value[idx].set(huv.x, huv.y, from.x, from.y);
+              m.uniforms.uTrailStrength.value[idx] = 1.0;
+              ud.trailIdx = (idx + 1) % TRAIL_N;
+              ud.lastUv.copy(huv);
+              ud.hasLast = true;
+            }
+          }
+        }
+
+        const overArt = Boolean(hitMesh);
+        if (overArt !== cursorOverArt) {
+          cursorOverArt = overArt;
+          const cc = document.getElementById('custom-cursor');
+          if (cc) cc.classList.toggle('is-over-art', overArt);
+        }
+
+        // Update shader uniforms, brush trail decay, pop-up reveal choreography & shadows
+        for (let i = 0; i < chapterGroups.length; i++) {
+          const passed = scrollProgress - i;
+          const dofBase = passed > 0 ? Math.min(1, Math.max(0, (passed - 0.28) * 1.7)) : Math.min(0.5, Math.max(0, (-passed - 0.7) * 0.6));
+
+          chapterGroups[i].meshRefs.forEach((r) => {
+            // --- reveal state machine ---
+            if (preloaderDone && r.state === 'hidden' && scrollProgress >= r.startAt) {
+              r.state = 'revealing';
+              r.t0 = t + (r.order || 0) * STAGGER;
+            } else if ((r.state === 'revealing' || r.state === 'shown') && scrollProgress < r.startAt - 0.35) {
+              r.state = 'hiding';
+              r.t0 = t;
+            } else if (r.state === 'hiding' && scrollProgress >= r.startAt) {
+              r.state = 'shown';
+            }
+
+            let hinge = 1, curl = 0, ink = 1, op = 1;
+            if (r.state === 'hidden') {
+              hinge = 0; ink = 0; op = 0;
+            } else if (r.state === 'revealing') {
+              const e = t - r.t0;
+              if (e <= 0) { hinge = 0; ink = 0; op = 0; }
+              else if (r.revealType === 'fade') {
+                op = sineInOut(clamp01(e / FADE_DUR));
+                ink = sineInOut(clamp01(e / (FADE_DUR * 1.3)));
+                if (e > FADE_DUR * 1.3) r.state = 'shown';
+              } else {
+                hinge = clamp01(e / HINGE_DUR);
+                curl = 1 - quartOut(clamp01(e / CURL_DUR));
+                ink = sineInOut(clamp01((e - 0.25) / INK_DUR));
+                op = clamp01(e / 0.22);
+                if (e > INK_DUR + 0.3) r.state = 'shown';
+              }
+            } else if (r.state === 'hiding') {
+              op = 1 - clamp01((t - r.t0) / HIDE_DUR);
+              if (op <= 0) r.state = 'hidden';
+            }
+
+            const visible = op > 0.001;
+            r.mesh.visible = visible;
+            const angle = r.revealType === 'popup' ? -Math.PI * 0.5 * (1 - backOut(hinge)) : 0;
+            r.mesh.rotation.x = angle;
+            const stand = Math.max(0, Math.cos(angle));
+
+            const isHov = hitMesh === r.mesh ? 1.0 : 0.0;
+            r.hoverAmt += (isHov - r.hoverAmt) * 0.09;
+            const u = r.mat.uniforms;
+            u.uTime.value = t;
+            u.uHover.value = r.hoverAmt;
+            u.uCurl.value = curl;
+            u.uReveal.value = ink;
+            u.uOpacity.value = op;
+
+            // Slow drying of the brush streak (~2s wet, ~1.2s to dry back into mist)
+            const strArr = u.uTrailStrength.value;
+            for (let k = 0; k < TRAIL_N; k++) {
+              if (strArr[k] > 0) strArr[k] = Math.max(0.0, strArr[k] - 0.0055);
+            }
+
+            // Depth of field: the chapter drifting past (left) blurs & fogs, near layers most
+            u.uDefocus.value = dofBase * r.dofW;
+
+            // Shadows grow as the card stands up; the painted ground wash blooms with it
+            for (let si = 0; si < r.shadows.length; si++) {
+              const sh = r.shadows[si];
+              sh.mesh.visible = visible;
+              sh.mesh.scale.set(1, 0.05 + 0.95 * stand, 1);
+              sh.mat.uniforms.uOpacity.value = sh.strength * op * stand;
+            }
+            if (r.ground) {
+              r.ground.visible = visible;
+              r.ground.material.opacity = 0.62 * op * clamp01(hinge * 1.6);
+            }
+          });
+        }
+
+        // Update 3D ambient particles
+        particleSystems.forEach((ps) => {
+          const posAttr = ps.pts.geometry.attributes.position;
+          for (let k = 0; k < ps.pVel.length; k++) {
+            const v = ps.pVel[k];
+            let x = posAttr.getX(k) + v.vx + Math.sin(t + v.phase) * 0.004;
+            let y = posAttr.getY(k) + v.vy;
+            if (y < 0.3) y = 4.6;
+            if (y > 4.9) y = 0.5;
+            if (x > 4.2) x = -4.2;
+            if (x < -4.2) x = 4.2;
+            posAttr.setXYZ(k, x, y, posAttr.getZ(k));
+          }
+          posAttr.needsUpdate = true;
+        });
+
+        // Project 3D "• Open the lens aperture" pin beside active chapter
+        if (preloaderDone && !activeOverlay) {
+          const ch = CHAPTERS[currentChapter];
+          const vec = pinProjVec.set(ch.anchor.x + 2.35, 1.35, ch.anchor.z + 0.6);
+          vec.project(camera);
+          const sx = (vec.x * 0.5 + 0.5) * window.innerWidth;
+          const sy = (-vec.y * 0.5 + 0.5) * window.innerHeight;
+          if (!pinHalfCache && pinEl.offsetWidth) pinHalfCache = pinEl.offsetWidth * 0.5 + 16;
+          const pinHalf = pinHalfCache || 135;
+          pinEl.style.left = `${Math.max(pinHalf, Math.min(window.innerWidth - pinHalf, sx))}px`;
+          pinEl.style.top = `${Math.max(105, Math.min(window.innerHeight - 115, sy))}px`;
+          // Sits in the diorama: a gentle perspective tilt that follows its place on screen
+          const tiltY = ((sx / window.innerWidth) - 0.5) * -16;
+          const tiltZ = -1.2 + smoothMouse.x * 0.8;
+          pinEl.style.transform = `translate(-50%, -50%) perspective(700px) rotateX(10deg) rotateY(${tiltY.toFixed(2)}deg) rotateZ(${tiltZ.toFixed(2)}deg)`;
+          pinEl.style.opacity = '1';
+          pinEl.style.pointerEvents = 'auto';
+        } else {
+          pinEl.style.opacity = '0';
+          pinEl.style.pointerEvents = 'none';
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      /* =======================================================================
+         5. SOFT ENVIRONMENTAL SOUND + WARM NEOCLASSICAL INSTRUMENTAL (WEB AUDIO)
+      ======================================================================= */
+      const SoundEngine = {
+        ctx: null,
+        master: null,
+        instGain: null,
+        natGain: null,
+        natFilter: null,
+        reverb: null,
+        isPlaying: false,
+        isDucked: false,
+        noteTimer: null,
+        stepIdx: 0,
+        instVol: 0.75,
+        natVol: 0.65,
+
+        createHallImpulse(ctx, seconds) {
+          const rate = ctx.sampleRate;
+          const len = Math.floor(rate * seconds);
+          const buf = ctx.createBuffer(2, len, rate);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = buf.getChannelData(ch);
+            for (let i = 0; i < len; i++) {
+              const decay = Math.pow(1 - i / len, 2.8);
+              data[i] = (Math.random() * 2 - 1) * decay * 0.45;
+            }
+          }
+          return buf;
+        },
+
+        init() {
+          if (this.ctx) return;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+
+          this.master = this.ctx.createGain();
+          this.master.gain.value = 0.0001;
+          this.master.connect(this.ctx.destination);
+
+          // 3.2-second warm hall convolution reverb
+          this.reverb = this.ctx.createConvolver();
+          this.reverb.buffer = this.createHallImpulse(this.ctx, 3.2);
+          const revGain = this.ctx.createGain();
+          revGain.gain.value = 0.48;
+          this.reverb.connect(revGain);
+          revGain.connect(this.master);
+
+          // Instrumental bus
+          this.instGain = this.ctx.createGain();
+          this.instGain.gain.value = this.instVol * 0.34;
+          this.instGain.connect(this.master);
+          this.instGain.connect(this.reverb);
+
+          // Filtered Pink/Brown Noise Nature Bed
+          const nLen = this.ctx.sampleRate * 4;
+          const nBuf = this.ctx.createBuffer(2, nLen, this.ctx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const out = nBuf.getChannelData(ch);
+            let b0 = 0, b1 = 0, b2 = 0;
+            for (let i = 0; i < nLen; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.997 * b0 + white * 0.029;
+              b1 = 0.985 * b1 + white * 0.032;
+              b2 = 0.950 * b2 + white * 0.048;
+              out[i] = (b0 + b1 + b2) * 0.35;
+            }
+          }
+          const nSrc = this.ctx.createBufferSource();
+          nSrc.buffer = nBuf;
+          nSrc.loop = true;
+
+          this.natFilter = this.ctx.createBiquadFilter();
+          this.natFilter.type = 'bandpass';
+          this.natFilter.frequency.value = 420;
+          this.natFilter.Q.value = 0.7;
+
+          this.natGain = this.ctx.createGain();
+          this.natGain.gain.value = this.natVol * 0.22;
+
+          nSrc.connect(this.natFilter);
+          this.natFilter.connect(this.natGain);
+          this.natGain.connect(this.master);
+          nSrc.start();
+        },
+
+        playFeltNote(freq, dur, vol) {
+          if (!this.ctx || !this.isPlaying) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const lpf = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          osc2.type = 'sine';
+          osc2.frequency.value = freq * 2.0;
+
+          lpf.type = 'lowpass';
+          lpf.frequency.setValueAtTime(1150, now);
+          lpf.frequency.exponentialRampToValueAtTime(360, now + dur);
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.045);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          const g2 = this.ctx.createGain();
+          g2.gain.value = 0.16;
+
+          osc.connect(lpf);
+          osc2.connect(g2);
+          g2.connect(lpf);
+          lpf.connect(g);
+          g.connect(this.instGain);
+
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + dur + 0.1);
+          osc2.stop(now + dur + 0.1);
+        },
+
+        startComposition() {
+          // Tender D Major / B Minor felt-piano & harp arpeggio sequence
+          const melody = [
+            293.66, 440.00, 369.99, 329.63,
+            246.94, 369.99, 329.63, 293.66,
+            196.00, 293.66, 369.99, 440.00,
+            220.00, 329.63, 293.66, 246.94
+          ];
+          const bass = [146.83, 123.47, 98.00, 110.00];
+
+          const tick = () => {
+            if (!this.isPlaying) return;
+            const f = melody[this.stepIdx % melody.length];
+            this.playFeltNote(f, 3.1, 0.22);
+            if (this.stepIdx % 4 === 0) {
+              const bf = bass[Math.floor(this.stepIdx / 4) % bass.length];
+              this.playFeltNote(bf, 5.2, 0.26);
+            }
+            // Occasional ultra-soft high harmonic birdsong in meadow/river chapters
+            const env = CHAPTERS[currentChapter].envType;
+            if ((env === 'meadow' || env === 'river') && Math.random() < 0.22) {
+              this.playFeltNote(1760 + Math.random() * 440, 0.22, 0.025);
+            }
+            this.stepIdx++;
+            this.noteTimer = setTimeout(tick, 1350 + Math.random() * 250);
+          };
+          tick();
+        },
+
+        setChapterEnv(envType) {
+          if (!this.ctx || !this.natFilter) return;
+          const freqs = { meadow: 420, rain: 780, river: 560, valley: 310 };
+          this.natFilter.frequency.setTargetAtTime(freqs[envType] || 420, this.ctx.currentTime, 0.8);
+        },
+
+        start() {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          this.isPlaying = true;
+          this.isDucked = false;
+          this.master.gain.setTargetAtTime(0.95, this.ctx.currentTime, 0.6);
+          if (!this.noteTimer) this.startComposition();
+          this.updateUI();
+        },
+
+        stop() {
+          this.isPlaying = false;
+          if (this.noteTimer) { clearTimeout(this.noteTimer); this.noteTimer = null; }
+          if (this.master && this.ctx) {
+            this.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.4);
+          }
+          this.updateUI();
+        },
+
+        duck(shouldDuck) {
+          if (!this.isPlaying || !this.master || !this.ctx) return;
+          this.isDucked = shouldDuck;
+          this.master.gain.setTargetAtTime(shouldDuck ? 0.06 : 0.95, this.ctx.currentTime, 0.5);
+        },
+
+        setMix(inst, nat) {
+          this.instVol = inst;
+          this.natVol = nat;
+          if (this.instGain && this.ctx) this.instGain.gain.setTargetAtTime(inst * 0.34, this.ctx.currentTime, 0.15);
+          if (this.natGain && this.ctx) this.natGain.gain.setTargetAtTime(nat * 0.22, this.ctx.currentTime, 0.15);
+        },
+
+        updateUI() {
+          const btn = document.getElementById('sound-toggle-btn');
+          const lbl = document.getElementById('sound-label');
+          btn.classList.toggle('sound-playing', this.isPlaying);
+          lbl.textContent = this.isPlaying ? 'Sound On' : 'Sound Off';
+        }
+      };
+
+      /* =======================================================================
+         6. WORKING IN-PLACE YOUTUBE PLAYERS (THUMBNAIL -> PLAYS IN EXACT SAME PLACE)
+      ======================================================================= */
+      // Thumbnail-first poster with a crisp dark-ink play button (plays in place, never redirects)
+      function ytThumbHTML(videoId, title, uid) {
+        const safe = title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `
+          <img
+            src="https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg"
+            onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${videoId}/hqdefault.jpg';"
+            alt="${title}"
+            loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
+          />
+          <div class="absolute inset-0 bg-ink/10 group-hover:bg-ink/5 transition-colors flex flex-col items-center justify-center gap-3">
+            <button type="button" onclick="mountYT('${uid}', '${videoId}', '${safe}', false)" class="yt-play" aria-label="Play ${title}">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><polygon points="8,5 19,12 8,19" fill="#E7E7E0"/></svg>
+            </button>
+            <span class="yt-play-label">Watch film</span>
+          </div>
+        `;
+      }
+
+      function renderYouTubePlayer(videoId, title, uid) {
+        return `
+          <div class="space-y-3" data-yt-wrap="${uid}">
+            <div class="yt-frame">
+              <div id="yt-slot-${uid}" class="yt-slot relative w-full aspect-video bg-cream overflow-hidden group">
+                ${ytThumbHTML(videoId, title, uid)}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 text-[10px] sm:text-[11px] tracking-[0.14em] uppercase font-sans text-stoneMuted">
+              <span id="yt-title-${uid}" class="text-ink">${title}</span>
+              <div class="flex flex-wrap items-center gap-4 sm:gap-5">
+                <button type="button" onclick="resetYT('${uid}', '${videoId}', '${title.replace(/'/g, "\\'")}')" class="editorial-link hover:text-ink">Stop / Show Thumbnail</button>
+                <button type="button" onclick="mountYT('${uid}', '${videoId}', '${title.replace(/'/g, "\\'")}', true)" class="editorial-link hover:text-ink">Alternate Embed (No-Cookie)</button>
+                <a id="yt-link-${uid}" href="https://youtu.be/${videoId}" target="_blank" rel="noopener noreferrer" class="editorial-link text-ink">Open on YouTube &#8599;</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      window.mountYT = function (uid, videoId, title, useNoCookie) {
+        const slot = document.getElementById(`yt-slot-${uid}`);
+        const tEl = document.getElementById(`yt-title-${uid}`);
+        const lEl = document.getElementById(`yt-link-${uid}`);
+        if (!slot) return;
+        const domain = useNoCookie ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+        slot.innerHTML = `
+          <iframe
+            class="w-full h-full"
+            src="${domain}/embed/${videoId}?autoplay=1&rel=0&playsinline=1&modestbranding=1"
+            title="${title}"
+            frameborder="0"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        `;
+        if (tEl) tEl.textContent = title;
+        if (lEl) lEl.href = `https://youtu.be/${videoId}`;
+        SoundEngine.duck(true);
+      };
+
+      window.resetYT = function (uid, videoId, title) {
+        const slot = document.getElementById(`yt-slot-${uid}`);
+        if (!slot) return;
+        slot.innerHTML = ytThumbHTML(videoId, title, uid);
+        SoundEngine.duck(false);
+      };
+
+      window.showChapterPanel = function (btn, panelId) {
+        const bar = btn.parentElement;
+        bar.querySelectorAll('.chapter-tab').forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        let el = bar.nextElementSibling;
+        while (el && el.classList.contains('chapter-panel')) {
+          const show = el.id === panelId;
+          if (!show) {
+            // leaving the film panel stops playback and restores the soundscape
+            const slot = el.querySelector('[id^="yt-slot-"] iframe');
+            if (slot) { const w = el.querySelector('[data-yt-wrap]'); if (w) { const stop = w.querySelector('button[onclick^="resetYT"]'); if (stop) stop.click(); } }
+          }
+          el.hidden = !show;
+          el = el.nextElementSibling;
+        }
+      };
+
+      window.switchTabYT = function (uid, videoId, title, btn) {
+        if (btn) {
+          btn.parentElement.querySelectorAll('.tab-yt-btn').forEach((b) => {
+            b.classList.remove('is-active', 'text-ink');
+            b.classList.add('text-stoneMuted');
+          });
+          btn.classList.add('is-active', 'text-ink');
+          btn.classList.remove('text-stoneMuted');
+        }
+        window.mountYT(uid, videoId, title, false);
+      };
+
+      /* =======================================================================
+         7. VERIFIED CONTENT BUILDERS (FILMS, MOTIF STUDY & RESUME DOSSIER)
+      ======================================================================= */
+      // One-click recruiter pitch — built only from verified facts on this page
+      const RECRUITER_PITCH = 'Sajal Singh is a full-stack and backend engineer (B.Tech CSE, AKTU 2022–2026) who builds systems with a filmmaker’s patience for craft. ' +
+        'As a freelance full-stack developer he delivered Fusion Office (70+ utilities across web and React Native) and shipped production features for MariMail, MariBiz (3,226+ vendors) and NextMentor. ' +
+        'His SchemaFlow handled 19,475 req/s in local stress tests (75 Vitest tests), DataSentinel runs on Dockerized NestJS + BullMQ + AWS S3 with 130+ tests, and his Rust + PostgreSQL API placed 5th in the Sheryians API Competition at 50,000+ req/s. ' +
+        'He also writes and directs short films, including DEGREE — Nominated at the Ahmedabad International Film Festival and Winner at the College Film Festival (Pixel8s).';
+
+      function buildEngineeringHTML() {
+        return `
+          <div class="metric-board" aria-label="Engineering highlights">
+            <div class="metric"><span class="metric-num">50,000+</span><span class="metric-unit">req/s</span><span class="metric-label">Rust + PostgreSQL API &middot; 5th Place, Sheryians</span></div>
+            <div class="metric"><span class="metric-num">19,475</span><span class="metric-unit">req/s</span><span class="metric-label">SchemaFlow, local stress test</span></div>
+            <div class="metric"><span class="metric-num">3,226+</span><span class="metric-unit">vendors</span><span class="metric-label">MariBiz, production</span></div>
+            <div class="metric"><span class="metric-num">70+</span><span class="metric-unit">utilities</span><span class="metric-label">Fusion Office, web + React Native</span></div>
+            <div class="metric"><span class="metric-num">130+</span><span class="metric-unit">tests</span><span class="metric-label">DataSentinel &middot; NestJS + BullMQ + S3</span></div>
+            <div class="metric"><span class="metric-num">75</span><span class="metric-unit">Vitest tests</span><span class="metric-label">SchemaFlow</span></div>
+          </div>
+          <div class="recruiter-pitch">
+            <p class="recruiter-pitch-kicker">For recruiters &middot; 30-second pitch</p>
+            <p class="recruiter-pitch-text">${RECRUITER_PITCH}</p>
+            <button type="button" class="copy-pitch-trigger">Copy recruiter pitch</button>
+          </div>
+          <div class="space-y-4 border-b border-hairline pb-10">
+            <p class="text-[10px] tracking-[0.22em] uppercase text-crimson font-sans">Experience</p>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="font-serif text-3xl sm:text-4xl font-light text-ink">Freelance Full Stack Developer</h3>
+              <span class="text-xs tracking-[0.14em] uppercase text-stoneMuted font-sans">Self-employed, Remote &middot; Sep 2025 – Present</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-stoneMuted font-light leading-relaxed list-disc pl-5">
+              <li>Engineered and delivered <strong class="font-normal text-ink">Fusion Office</strong> web platform &amp; companion React Native app featuring Word, Excel, and PowerPoint editors alongside <strong class="font-normal text-ink">70+ PDF &amp; image utilities</strong>.</li>
+              <li>Shipped production features for live maritime SaaS, e-commerce, and e-learning platforms: <strong class="font-normal text-ink">MariMail</strong>, <strong class="font-normal text-ink">MariBiz (3,226+ vendors)</strong>, and <strong class="font-normal text-ink">NextMentor</strong>.</li>
+              <li>Architected 5 core backend capabilities — Auth, RBAC, payments, background jobs, and real-time messaging — using Node.js, Express, Hono, PostgreSQL, Prisma, Redis, BullMQ, and Socket.IO.</li>
+              <li>Hardened production security with OAuth, CSRF/CSP headers, signed file links, and SSRF protection.</li>
+            </ul>
+          </div>
+
+          <div class="space-y-6 border-b border-hairline pb-10">
+            <p class="text-[10px] tracking-[0.22em] uppercase text-crimson font-sans">Flagship Engineered Systems</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <article class="p-6 bg-parchmentLight/85 border border-hairline space-y-3">
+                <h4 class="font-serif text-3xl text-ink">SchemaFlow</h4>
+                <p class="text-[10px] tracking-[0.13em] uppercase text-stoneMuted font-sans">React · TypeScript · React Flow · Express · MongoDB · Mongoose · Zod · Gemini AI · Vite</p>
+                <p class="text-sm text-stoneMuted font-light leading-relaxed">
+                  Visual MongoDB schema studio with 9-rule anti-pattern auditor (0–100 health score), 1-click auto-fix, bi-directional Mongoose sync, live introspection, visual 7-step API middleware builder, multi-target export (Mongoose, Prisma, PostgreSQL, Drizzle, Express), and 75 Vitest tests.
+                </p>
+                <p class="text-xs text-ink font-sans pt-1">
+                  Stress-tested (0% errors): <strong>19,475 req/s</strong> locally (0.5–2.4ms p50) &middot; <strong>194.4 req/s</strong> on Render free tier (0.1 CPU, 512MB RAM).
+                </p>
+              </article>
+
+              <article class="p-6 bg-parchmentLight/85 border border-hairline space-y-3">
+                <h4 class="font-serif text-3xl text-ink">DataSentinel</h4>
+                <p class="text-[10px] tracking-[0.13em] uppercase text-stoneMuted font-sans">React · TypeScript · NestJS · PostgreSQL · Prisma · Redis · BullMQ · Docker · Nginx · AWS S3</p>
+                <p class="text-sm text-stoneMuted font-light leading-relaxed">
+                  Dockerized monorepo with signed S3 uploads, 7 automated CSV/PostgreSQL data-quality checks, AI-assisted incident investigations with redaction, 4 alert channels (Email, Slack, GitHub, webhooks), <strong>130+ automated test suites</strong>, multi-workspace RBAC &amp; audit logging.
+                </p>
+              </article>
+
+              <article class="p-6 bg-parchmentLight/85 border border-hairline space-y-3">
+                <h4 class="font-serif text-3xl text-ink">Auction Marketplace</h4>
+                <p class="text-[10px] tracking-[0.13em] uppercase text-stoneMuted font-sans">Next.js · TypeScript · Node.js · Express · PostgreSQL · Prisma · Socket.IO</p>
+                <p class="text-sm text-stoneMuted font-light leading-relaxed">
+                  End-to-end real-time bidding marketplace with product listings, live Socket.IO bidding, automated bidding, anti-sniping protection, and normalized PostgreSQL/Prisma order workflows.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 border-b border-hairline pb-10">
+            <div class="space-y-3">
+              <p class="text-[10px] tracking-[0.22em] uppercase text-crimson font-sans">Hackathons &amp; Competitions</p>
+              <h4 class="font-serif text-3xl text-ink">50,000+ req/s Rust &amp; PostgreSQL API</h4>
+              <p class="text-sm text-stoneMuted font-light leading-relaxed">
+                <strong class="font-normal text-ink">5th Place — Sheryians Coding School API Performance Competition:</strong> Built &amp; stress-tested a Rust + PostgreSQL API exceeding 50,000 req/s on 2 CPU cores &amp; 8 GB RAM.<br/><br/>
+                <strong class="font-normal text-ink">4 Hackathons &amp; AI Events:</strong> GDG &amp; Claude hackathons + Claude multi-agent systems event.
+              </p>
+            </div>
+            <div class="space-y-3">
+              <p class="text-[10px] tracking-[0.22em] uppercase text-stoneMuted font-sans">Education &amp; Certifications</p>
+              <h4 class="font-serif text-3xl text-ink">B.Tech CSE (2022–2026)</h4>
+              <p class="text-sm text-stoneMuted font-light leading-relaxed">
+                Babu Banarasi Das Northern India Institute of Technology (AKTU), Lucknow, India.<br/><br/>
+                <strong class="font-normal text-ink">Certifications:</strong> KODR Bootcamp (Sheryians · Jul–Nov 2026), Job-Ready AI-Powered Cohort 1.0 (Sheryians · Feb–Sep 2025), Data Science, AI &amp; DSA (ShapeMySkills · 90-hr program).
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <p class="text-[10px] tracking-[0.22em] uppercase text-crimson font-sans">Technical Skills</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-sm text-stoneMuted font-light">
+              <div><p class="text-[10px] tracking-[0.18em] uppercase text-ink mb-1">Languages</p><p>JavaScript (ES6+), TypeScript, C++, SQL, Rust</p></div>
+              <div><p class="text-[10px] tracking-[0.18em] uppercase text-ink mb-1">Frontend</p><p>React, Next.js, React Flow, Tailwind, Vite</p></div>
+              <div><p class="text-[10px] tracking-[0.18em] uppercase text-ink mb-1">Backend</p><p>Node.js, Express, Hono, NestJS, Socket.IO, BullMQ, Zod, OAuth/JWT</p></div>
+              <div><p class="text-[10px] tracking-[0.18em] uppercase text-ink mb-1">Databases</p><p>PostgreSQL, MongoDB, Redis, Prisma</p></div>
+              <div><p class="text-[10px] tracking-[0.18em] uppercase text-ink mb-1">AI &amp; GenAI</p><p>LangChain, LangGraph, LangSmith, MCP, RAG, Embeddings, Vector DBs</p></div>
+              <div><p class="text-[10px] tracking-[0.18em] uppercase text-ink mb-1">DevOps &amp; Cloud</p><p>AWS, Docker, Kubernetes, Nginx, Linux, CI/CD, Serverless</p></div>
+            </div>
+          </div>
+        `;
+      }
+
+      function buildChapterHTML(chIdx, suffix) {
+        const s = suffix || 'ls';
+        if (chIdx === 0) {
+          // CHAPTER I — UNSETTLED (NO AWARDS!)
+          return `
+            <div class="chapter-tabs" role="tablist" aria-label="Unsettled">
+              <button type="button" role="tab" class="chapter-tab is-active" aria-selected="true" onclick="showChapterPanel(this, 'u-film-${s}')">Watch Film</button>
+              <button type="button" role="tab" class="chapter-tab" aria-selected="false" onclick="showChapterPanel(this, 'u-motif-${s}')">Director&rsquo;s Visual Motif Study</button>
+            </div>
+            <div id="u-film-${s}" class="chapter-panel" role="tabpanel">
+              ${renderYouTubePlayer('blKW9yRT6P8', 'UNSETTLED — Independent Short Film (20:14)', 'unsettled-' + s)}
+            </div>
+            <div id="u-motif-${s}" class="chapter-panel pt-2 space-y-6" role="tabpanel" hidden>
+              <div>
+                <p class="text-[10px] tracking-[0.22em] uppercase text-crimson font-sans">Director’s Visual Motif &amp; Final Shot Study</p>
+                <h3 class="font-serif text-3xl sm:text-4xl font-light text-ink mt-1">Yellow Village Flowers vs. The City Red Rose</h3>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <article class="p-6 bg-parchmentLight/85 border border-hairline space-y-2.5">
+                  <p class="text-[10px] tracking-[0.18em] uppercase text-ochre font-sans">Village · 00:00:47 – 00:01:48</p>
+                  <h4 class="font-serif text-2xl text-ink">Golden Mustard Fields</h4>
+                  <p class="text-sm text-stoneMuted font-light leading-relaxed">
+                    Diffuse rural yellow flowers embody warmth, familiarity, inherited expectations, and a gentle “light change” as Raghav steps out from home.
+                  </p>
+                </article>
+                <article class="p-6 bg-parchmentLight/85 border border-hairline space-y-2.5">
+                  <p class="text-[10px] tracking-[0.18em] uppercase text-crimson font-sans">City Dusk · 00:18:38 – 00:19:20</p>
+                  <h4 class="font-serif text-2xl text-ink">The Single Red Rose</h4>
+                  <p class="text-sm text-stoneMuted font-light leading-relaxed">
+                    Offered freely by the street boy in Lucknow twilight — echoing the opening red balloon and representing a decisive internal turning point (“bigger change”) and quiet survival.
+                  </p>
+                </article>
+                <article class="p-6 bg-parchmentLight/85 border border-hairline space-y-2.5">
+                  <p class="text-[10px] tracking-[0.18em] uppercase text-stoneMuted font-sans">Final Two-Shot Craft</p>
+                  <h4 class="font-serif text-2xl text-ink">Framing, Blocking &amp; Realism</h4>
+                  <p class="text-sm text-stoneMuted font-light leading-relaxed">
+                    Eye-level two-shot halts the slow-shutter crossroads motion blur; warm streetlight bokeh against cool blue-hour shadows, the red rose bridging the lower-center axis beneath stripped-back ambient dialogue.
+                  </p>
+                </article>
+              </div>
+            </div>
+          `;
+        }
+        if (chIdx === 1) {
+          // CHAPTER II — DEGREE (NOMINATED AIFF + WINNER COLLEGE FILM FESTIVAL PIXEL8S)
+          return `
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="laurel-pill"><span class="text-crimson">\u2727</span>Nominated — Ahmedabad International Film Festival<span class="text-crimson">\u2727</span></span>
+              <span class="laurel-pill"><span class="text-crimson">\u2727</span>Winner — College Film Festival (Pixel8s)<span class="text-crimson">\u2727</span></span>
+            </div>
+            <div class="chapter-tabs" role="tablist"><button type="button" role="tab" class="chapter-tab is-active" aria-selected="true">Watch Film</button></div>
+            ${renderYouTubePlayer('juAUk7IovMU', 'DEGREE — Short Film (09:38)', 'degree-' + s)}
+            <p class="text-sm text-stoneMuted font-light leading-relaxed max-w-3xl">
+              Dual-timeline narrative short following Abhimanyu, a samosa-shop owner’s son navigating JEE setbacks, college backlogs, and the quiet weight of family sacrifice.
+            </p>
+          `;
+        }
+        if (chIdx === 2) {
+          return `
+            <div class="chapter-tabs" role="tablist"><button type="button" role="tab" class="chapter-tab is-active" aria-selected="true">Watch Film</button></div>
+            ${renderYouTubePlayer('7uX2UoAEi5I', 'BITHOOR — My Last Vlog (05:38)', 'bithoor-' + s)}
+            <p class="text-sm text-stoneMuted font-light leading-relaxed max-w-3xl">
+              Personal travel essay film shot at Bithoor, Kanpur (Valmiki Ashram &amp; Ganges ghats), openly confronting the crossroads between software engineering and cinema.
+            </p>
+          `;
+        }
+        if (chIdx === 3) {
+          return `
+            <div class="flex flex-wrap items-center gap-5 sm:gap-7 text-[11px] tracking-[0.15em] uppercase font-sans border-b border-hairline pb-3">
+              <button type="button" onclick="switchTabYT('echo-${s}', 'rdFzDnkzCFk', 'THE LETTER — EchoFrames, Video 24', this)" class="tab-yt-btn editorial-link is-active text-ink">The Letter</button>
+              <button type="button" onclick="switchTabYT('echo-${s}', 'j91Duu-3ey8', 'When Toys Become Strangers — Echo Frames 04 (00:52)', this)" class="tab-yt-btn editorial-link text-stoneMuted">When Toys Become Strangers</button>
+              <button type="button" onclick="switchTabYT('echo-${s}', 'SvwXfhdduhU', 'CHECK — Short Film (01:19)', this)" class="tab-yt-btn editorial-link text-stoneMuted">CHECK (2024)</button>
+              <button type="button" onclick="switchTabYT('echo-${s}', 'Z-ykJeLkKRw', 'Echo Frames Breakdown / 5 Video Creation Secrets (04:36)', this)" class="tab-yt-btn editorial-link text-stoneMuted">Filmmaking Breakdown</button>
+            </div>
+            ${renderYouTubePlayer('rdFzDnkzCFk', 'THE LETTER — EchoFrames, Video 24', 'echo-' + s)}
+          `;
+        }
+        return buildEngineeringHTML();
+      }
+
+      /* =======================================================================
+         8. TWO-STAGE PRELOADER (11.5s) + ASYNC TEXTURE LOADING
+      ======================================================================= */
+      function startPreloader() {
+        const stage1 = document.getElementById('preloader-stage1');
+        const preloader = document.getElementById('preloader');
+        const ring = document.getElementById('preloader-ring');
+        const l1 = document.getElementById('loader-line-1');
+        const l2 = document.getElementById('loader-line-2');
+
+        const w1 = "Access Sajal's archive to discover his films,".split(' ');
+        const w2 = 'visual essays, and distributed systems.'.split(' ');
+        l1.innerHTML = w1.map((w) => `<span class="loader-word">${w}</span>`).join(' ');
+        l2.innerHTML = w2.map((w) => `<span class="loader-word">${w}</span>`).join(' ');
+        const wordSpans = Array.from(document.querySelectorAll('.loader-word'));
+
+        // Populate floating poetic lines
+        // Each line is wrapped so it can sharpen out of the mist one after another
+        poeticTrack.innerHTML = CHAPTERS.map((ch, ci) => `
+          <div class="poetic-entry${ci === 0 ? ' is-current' : ''}">
+            <p class="text-[10px] tracking-[0.22em] uppercase text-crimson font-sans mb-2">${ch.roman} &middot; ${ch.title}</p>
+            <div class="poetic-verse">${ch.poem.split('<br/>').map((ln, li) => `<span class="pl" style="--i:${li}">${ln}</span>`).join('<br/>')}</div>
+          </div>
+        `).join('');
+
+        // Begin loading Three.js & the local watercolor PNG cutouts asynchronously
+        initThreeWorld();
+
+        const STAGE1_MS = 3200;
+        const TOTAL_MS = 11500;
+        const CIRC = 376.99;
+        const t0 = performance.now();
+
+        function finish(withSound) {
+          if (preloaderDone) return;
+          preloaderDone = true;
+          preloader.classList.add('is-done');
+          if (withSound) SoundEngine.start();
+        }
+
+        document.getElementById('skip-preloader-btn').addEventListener('click', () => finish(false));
+        document.getElementById('enter-with-sound-btn').addEventListener('click', () => finish(true));
+
+        function tick(now) {
+          if (preloaderDone) return;
+          const el = now - t0;
+          if (el >= STAGE1_MS && !stage1.classList.contains('is-fading')) {
+            stage1.classList.add('is-fading');
+          }
+          if (el > STAGE1_MS) {
+            const p = Math.min((el - STAGE1_MS) / (TOTAL_MS - STAGE1_MS), 1);
+            ring.style.strokeDashoffset = CIRC * (1 - p);
+            const lit = Math.floor(p * (wordSpans.length + 1));
+            for (let i = 0; i < wordSpans.length; i++) {
+              if (i < lit) wordSpans[i].classList.add('is-lit');
+            }
+          }
+          if (el >= TOTAL_MS) {
+            finish(false);
+            return;
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* =======================================================================
+         9. INK-BLOT PORTAL & OVERLAY MANAGEMENT
+      ======================================================================= */
+      const inkCanvas = document.getElementById('inkblot-canvas');
+      const ictx = inkCanvas.getContext('2d');
+      const landscapeView = document.getElementById('landscape-view');
+      const lsBgCanvas = document.getElementById('landscape-bg-canvas');
+      const lsCtx = lsBgCanvas.getContext('2d');
+      let lsRaf = null;
+
+      function resize2DCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        inkCanvas.width = Math.floor(window.innerWidth * dpr);
+        inkCanvas.height = Math.floor(window.innerHeight * dpr);
+        ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        lsBgCanvas.width = Math.floor(window.innerWidth * dpr);
+        lsBgCanvas.height = Math.floor(window.innerHeight * dpr);
+        lsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      /* Cinematic watercolor aperture-iris: 7 curved blades of warm parchment open from the
+         click / hold origin (rotating as they widen), with feathered granulated edges and a damp
+         ink rim, while the scene dims behind the blades. Content swaps (onMid) only once the
+         parchment fully covers the screen, then the canvas dissolves into the chamber. */
+      let irisRaf = null;
+      let irisGrain = null;
+      function getIrisGrain() {
+        if (irisGrain) return irisGrain;
+        const g = document.createElement('canvas');
+        g.width = g.height = 160;
+        const gx = g.getContext('2d');
+        const id = gx.createImageData(160, 160);
+        let seed = 7;
+        for (let i = 0; i < id.data.length; i += 4) {
+          seed = (seed * 16807) % 2147483647;
+          const v = seed / 2147483647;
+          id.data[i] = id.data[i + 1] = 40; id.data[i + 2] = 36;
+          id.data[i + 3] = v > 0.82 ? Math.round((v - 0.82) * 260) : 0;
+        }
+        gx.putImageData(id, 0, 0);
+        irisGrain = ictx.createPattern(g, 'repeat');
+        return irisGrain;
+      }
+
+      function runApertureIris(ox, oy, onMid) {
+        if (irisRaf) cancelAnimationFrame(irisRaf);
+        const W = window.innerWidth, H = window.innerHeight;
+        if (ox == null) ox = W * 0.5;
+        if (oy == null) oy = H * 0.5;
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const N = 7;
+        const farthest = Math.max(Math.hypot(ox, oy), Math.hypot(W - ox, oy), Math.hypot(ox, H - oy), Math.hypot(W - ox, H - oy));
+        const maxR = (farthest / Math.cos(Math.PI / N)) * 1.12;
+        const OPEN = reduce ? 260 : 900, HOLDP = 60, FADE = reduce ? 240 : 320;
+        const wob = [];
+        for (let k = 0; k < N * 2; k++) wob.push(0.85 + ((Math.sin((k + 1) * 12.9898 + ox * 0.013 + oy * 0.007) * 43758.5453) % 1 + 1) % 1 * 0.3);
+        const grain = getIrisGrain();
+        const t0 = performance.now();
+        let fired = false;
+        const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+        function aperturePath(R, rot) {
+          ictx.beginPath();
+          for (let k = 0; k <= N; k++) {
+            const a0 = rot + (k / N) * Math.PI * 2;
+            const vx = ox + Math.cos(a0) * R, vy = oy + Math.sin(a0) * R;
+            if (k === 0) { ictx.moveTo(vx, vy); continue; }
+            // Blade edge: a near-straight chord with a slight irregular curve, like a hand-cut wash
+            const am = a0 - Math.PI / N;
+            const bulge = R * (0.925 + 0.03 * wob[(k * 2) % wob.length]); // chord midpoint is 0.901R: near-straight blades
+            ictx.quadraticCurveTo(ox + Math.cos(am) * bulge, oy + Math.sin(am) * bulge, vx, vy);
+          }
+          ictx.closePath();
+        }
+
+        function step(now) {
+          const el = now - t0;
+          ictx.clearRect(0, 0, W, H);
+          if (el < OPEN) {
+            const t = el / OPEN;
+            const e = ease(t);
+            if (reduce) {
+              ictx.fillStyle = `rgba(231, 231, 224, ${e.toFixed(3)})`;
+              ictx.fillRect(0, 0, W, H);
+            } else {
+              const R = 6 + e * maxR;
+              const rot = -0.4 + (1 - e) * 1.25;
+              // 1. Blades: the scene dims under translucent ink
+              ictx.fillStyle = `rgba(17, 17, 16, ${(0.62 * Math.min(1, t * 4)).toFixed(3)})`;
+              ictx.fillRect(0, 0, W, H);
+              // Blade seams: faint tangential lines from each aperture vertex to the frame edge
+              ictx.strokeStyle = 'rgba(231, 231, 224, 0.16)';
+              ictx.lineWidth = 1;
+              ictx.beginPath();
+              for (let k = 0; k < N; k++) {
+                const a0 = rot + (k / N) * Math.PI * 2;
+                const vx = ox + Math.cos(a0) * R, vy = oy + Math.sin(a0) * R;
+                const ta = a0 + Math.PI * 0.62;
+                ictx.moveTo(vx, vy);
+                ictx.lineTo(vx + Math.cos(ta) * maxR * 1.6, vy + Math.sin(ta) * maxR * 1.6);
+              }
+              ictx.stroke();
+              // 2. Parchment aperture with feathered edge
+              ictx.save();
+              ictx.filter = 'blur(2.5px)';
+              ictx.fillStyle = '#E7E7E0';
+              aperturePath(R, rot);
+              ictx.fill();
+              ictx.restore();
+              // 3. Granulation inside the opening + damp darker rim
+              ictx.save();
+              aperturePath(R, rot);
+              ictx.clip();
+              ictx.globalAlpha = 0.5 * (1 - e);
+              ictx.fillStyle = grain;
+              ictx.fillRect(0, 0, W, H);
+              ictx.restore();
+              ictx.save();
+              ictx.filter = 'blur(3px)';
+              ictx.strokeStyle = `rgba(26, 26, 24, ${(0.42 * (1 - e * 0.7)).toFixed(3)})`;
+              ictx.lineWidth = 7;
+              aperturePath(R, rot);
+              ictx.stroke();
+              ictx.restore();
+            }
+            irisRaf = requestAnimationFrame(step);
+          } else if (el < OPEN + HOLDP) {
+            ictx.fillStyle = '#E7E7E0';
+            ictx.fillRect(0, 0, W, H);
+            if (!fired) { fired = true; if (onMid) onMid(); }
+            irisRaf = requestAnimationFrame(step);
+          } else {
+            if (!fired) { fired = true; if (onMid) onMid(); }
+            const dp = Math.min((el - OPEN - HOLDP) / FADE, 1);
+            ictx.fillStyle = `rgba(231, 231, 224, ${(1 - dp).toFixed(3)})`;
+            ictx.fillRect(0, 0, W, H);
+            if (dp < 1) irisRaf = requestAnimationFrame(step);
+            else { ictx.clearRect(0, 0, W, H); irisRaf = null; }
+          }
+        }
+        irisRaf = requestAnimationFrame(step);
+      }
+
+      function startLandscapeBg(chIdx) {
+        if (lsRaf) cancelAnimationFrame(lsRaf);
+        function draw() {
+          if (activeOverlay !== 'landscape') return;
+          lsCtx.fillStyle = '#EBEAE4';
+          lsCtx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+          const img = panoImageCache[chIdx];
+          if (img) {
+            const iw = img.naturalWidth || img.width || 1200;
+            const ih = img.naturalHeight || img.height || 800;
+            const sc = Math.max(window.innerWidth / iw, window.innerHeight / ih) * 1.06;
+            const dw = iw * sc, dh = ih * sc;
+            lsCtx.save();
+            lsCtx.globalAlpha = 0.28;
+            lsCtx.filter = 'saturate(0.85) contrast(0.92) blur(1px)';
+            lsCtx.drawImage(img, (window.innerWidth - dw) * 0.5 - smoothMouse.x * 16, (window.innerHeight - dh) * 0.5 - smoothMouse.y * 10, dw, dh);
+            lsCtx.restore();
+          }
+          lsRaf = requestAnimationFrame(draw);
+        }
+        lsRaf = requestAnimationFrame(draw);
+      }
+
+      function closeAllOverlays() {
+        activeOverlay = null;
+        ['landscape-view', 'journey-overlay', 'films-overlay', 'engineering-overlay', 'contact-overlay'].forEach((id) => {
+          document.getElementById(id).classList.remove('is-open');
+        });
+        document.getElementById('landscape-content').innerHTML = '';
+        document.getElementById('films-archive-body').innerHTML = '';
+        SoundEngine.duck(false);
+        if (lsRaf) cancelAnimationFrame(lsRaf);
+      }
+
+      function openLandscape(chIdx, ox, oy) {
+        runApertureIris(ox || window.innerWidth * 0.5, oy || window.innerHeight * 0.5, () => {
+          closeAllOverlays();
+          activeOverlay = 'landscape';
+          const ch = CHAPTERS[chIdx];
+          document.getElementById('ls-eyebrow').textContent = ch.eyebrow;
+          document.getElementById('ls-title').textContent = ch.title;
+          document.getElementById('landscape-content').innerHTML = buildChapterHTML(chIdx, 'ls');
+          landscapeView.scrollTop = 0;
+          landscapeView.classList.add('is-open');
+          startLandscapeBg(chIdx);
+        });
+      }
+
+      function openJourneyOverlay() {
+        closeAllOverlays();
+        activeOverlay = 'journey';
+        document.getElementById('journey-timeline-list').innerHTML = JOURNEY_MILESTONES.map((m) => `
+          <div class="relative group">
+            <span class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-3 h-3 rounded-full bg-cream border border-ink group-hover:bg-crimson group-hover:border-crimson transition-colors"></span>
+            <button type="button" onclick="jumpFromJourney(${m.chIndex})" class="w-full text-left p-6 bg-parchmentLight/80 border border-hairline hover:border-ink/40 transition-colors space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[10px] tracking-[0.22em] uppercase text-crimson font-sans">${m.year} &middot; ${m.tag}</span>
+                <span class="text-[10px] tracking-[0.18em] uppercase text-stoneMuted group-hover:text-ink font-sans">Open Chapter &rarr;</span>
+              </div>
+              <h3 class="font-serif text-3xl text-ink font-light">${m.title}</h3>
+              <p class="text-sm text-stoneMuted font-light leading-relaxed">${m.desc}</p>
+            </button>
+          </div>
+        `).join('');
+        const el = document.getElementById('journey-overlay');
+        el.scrollTop = 0;
+        el.classList.add('is-open');
+      }
+
+      window.jumpFromJourney = function (chIdx) {
+        closeAllOverlays();
+        targetScroll = chIdx;
+        setTimeout(() => openLandscape(chIdx), 280);
+      };
+
+      function openFilmsOverlay() {
+        closeAllOverlays();
+        activeOverlay = 'films';
+        document.getElementById('films-archive-body').innerHTML = [0, 1, 2, 3].map((idx) => `
+          <section class="space-y-6 pb-12 border-b border-hairline">
+            <div>
+              <p class="text-[10px] tracking-[0.22em] uppercase text-stoneMuted font-sans">${CHAPTERS[idx].eyebrow}</p>
+              <h3 class="font-serif text-4xl font-light text-ink mt-1">${CHAPTERS[idx].title}</h3>
+            </div>
+            ${buildChapterHTML(idx, 'arch' + idx)}
+          </section>
+        `).join('');
+        const el = document.getElementById('films-overlay');
+        el.scrollTop = 0;
+        el.classList.add('is-open');
+      }
+
+      function openEngineeringOverlay() {
+        closeAllOverlays();
+        activeOverlay = 'engineering';
+        document.getElementById('engineering-archive-body').innerHTML = buildEngineeringHTML();
+        const el = document.getElementById('engineering-overlay');
+        el.scrollTop = 0;
+        el.classList.add('is-open');
+      }
+
+      function openContactOverlay() {
+        closeAllOverlays();
+        activeOverlay = 'contact';
+        const el = document.getElementById('contact-overlay');
+        el.scrollTop = 0;
+        el.classList.add('is-open');
+      }
+
+      /* =======================================================================
+         10. EFFORTLESS SWIPING, DRAGGING, SCRUB RAIL & 650MS PRESS-AND-HOLD
+      ======================================================================= */
+      function markInteracted() {
+        if (!hasInteracted) {
+          hasInteracted = true;
+          document.getElementById('swipe-cue').style.opacity = '0';
+        }
+      }
+
+      const webglEl = document.getElementById('webgl-container');
+      const customCursor = document.getElementById('custom-cursor');
+      const cursorCircle = document.getElementById('cursor-progress-circle');
+      const CURSOR_CIRC = 175.9;
+      const HOLD_MS = 650;
+
+      let isDragging = false, dragStartX = 0, dragMoved = false;
+      let holdStart = 0, holdRaf = null;
+      let snapTimer = null;
+
+      function scheduleMagneticSnap() {
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => {
+          if (!isDragging && !activeOverlay) {
+            targetScroll = Math.round(targetScroll);
+          }
+        }, 280);
+      }
+
+      // Drag momentum: velocity in chapters/ms, projected on release then magnetically snapped
+      let dragVel = 0, lastMoveT = 0;
+      function trackDragVelocity(delta) {
+        const now = performance.now();
+        const dt = Math.max(8, now - lastMoveT);
+        lastMoveT = now;
+        dragVel = dragVel * 0.6 + (delta / dt) * 0.4;
+      }
+      function releaseWithMomentum() {
+        const fresh = performance.now() - lastMoveT < 90;
+        const v = fresh ? dragVel : 0;
+        dragVel = 0;
+        if (Math.abs(v) > 0.0009) {
+          const projected = targetScroll + v * 320;
+          // a flick always advances at least one chapter in its direction
+          const base = Math.round(targetScroll);
+          let dest = Math.round(projected);
+          if (dest === base) dest = base + (v > 0 ? 1 : -1);
+          targetScroll = Math.max(0, Math.min(CHAPTERS.length - 1, dest));
+        } else {
+          scheduleMagneticSnap();
+        }
+      }
+
+      function cancelHold() {
+        if (holdRaf) cancelAnimationFrame(holdRaf);
+        holdRaf = null;
+        customCursor.classList.remove('is-pressing');
+        cursorCircle.style.strokeDashoffset = CURSOR_CIRC;
+      }
+
+      document.addEventListener('mousemove', (e) => {
+        pointerPx.x = e.clientX;
+        pointerPx.y = e.clientY;
+        mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        customCursor.style.left = `${e.clientX}px`;
+        customCursor.style.top = `${e.clientY}px`;
+        customCursor.classList.toggle('is-hovering', Boolean(e.target.closest('button, a, input')));
+
+        if (isDragging && preloaderDone && !activeOverlay) {
+          const dx = e.clientX - dragStartX;
+          if (dragMoved || Math.abs(dx) > 6) {
+            if (!dragMoved) { lastMoveT = performance.now(); dragVel = 0; }
+            dragMoved = true;
+            cancelHold();
+            markInteracted();
+            const delta = -dx * 0.0028;
+            targetScroll = Math.max(0, Math.min(CHAPTERS.length - 1, targetScroll + delta));
+            trackDragVelocity(delta);
+            dragStartX = e.clientX;
+          }
+        }
+      });
+
+      webglEl.addEventListener('mousedown', (e) => {
+        if (!preloaderDone || activeOverlay) return;
+        isDragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        webglEl.classList.add('is-dragging');
+
+        // Start 650ms press-and-hold radial ring
+        holdStart = performance.now();
+        customCursor.classList.add('is-pressing');
+        function tick(now) {
+          if (dragMoved) { cancelHold(); return; }
+          const p = Math.min((now - holdStart) / HOLD_MS, 1);
+          cursorCircle.style.strokeDashoffset = CURSOR_CIRC * (1 - p);
+          if (p >= 1) {
+            isDragging = false;
+            webglEl.classList.remove('is-dragging');
+            cancelHold();
+            openLandscape(currentChapter, pointerPx.x, pointerPx.y);
+            return;
+          }
+          holdRaf = requestAnimationFrame(tick);
+        }
+        holdRaf = requestAnimationFrame(tick);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isDragging) {
+          isDragging = false;
+          webglEl.classList.remove('is-dragging');
+          if (dragMoved) releaseWithMomentum();
+        }
+        cancelHold();
+      });
+
+      // Wheel (vertical or horizontal trackpad)
+      window.addEventListener('wheel', (e) => {
+        if (!preloaderDone || activeOverlay) return;
+        markInteracted();
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        targetScroll = Math.max(0, Math.min(CHAPTERS.length - 1, targetScroll + delta * 0.0011));
+        scheduleMagneticSnap();
+      }, { passive: true });
+
+      // Touch swipe
+      let tx0 = 0, tStartX = 0, tStartY = 0, touchMoved = false, touchHoldTimer = null;
+      webglEl.addEventListener('touchstart', (e) => {
+        if (!preloaderDone || activeOverlay || e.touches.length > 1) return;
+        tx0 = tStartX = e.touches[0].clientX;
+        tStartY = e.touches[0].clientY;
+        touchMoved = false;
+        dragVel = 0;
+        lastMoveT = performance.now();
+        // Press-and-hold (~650ms) opens the lens aperture on touch screens too
+        clearTimeout(touchHoldTimer);
+        touchHoldTimer = setTimeout(() => {
+          if (!touchMoved && !activeOverlay) openLandscape(currentChapter, tStartX, tStartY);
+        }, HOLD_MS);
+      }, { passive: true });
+      webglEl.addEventListener('touchmove', (e) => {
+        if (!preloaderDone || activeOverlay) return;
+        const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+        if (!touchMoved && Math.hypot(cx - tStartX, cy - tStartY) > 10) { touchMoved = true; clearTimeout(touchHoldTimer); }
+        if (!touchMoved) return;
+        markInteracted();
+        const delta = (tx0 - cx) * 0.0034;
+        targetScroll = Math.max(0, Math.min(CHAPTERS.length - 1, targetScroll + delta));
+        trackDragVelocity(delta);
+        tx0 = cx;
+      }, { passive: true });
+      const endTouch = () => {
+        clearTimeout(touchHoldTimer);
+        if (touchMoved) releaseWithMomentum();
+      };
+      webglEl.addEventListener('touchend', endTouch, { passive: true });
+      webglEl.addEventListener('touchcancel', endTouch, { passive: true });
+
+      // Interactive Bottom Scrub Rail
+      const scrubTrack = document.getElementById('scrub-track');
+      let scrubbing = false;
+      function updateScrub(clientX) {
+        const rect = scrubTrack.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        markInteracted();
+        targetScroll = ratio * (CHAPTERS.length - 1);
+      }
+      scrubTrack.addEventListener('mousedown', (e) => { scrubbing = true; updateScrub(e.clientX); });
+      window.addEventListener('mousemove', (e) => { if (scrubbing) updateScrub(e.clientX); });
+      window.addEventListener('mouseup', () => { if (scrubbing) { scrubbing = false; scheduleMagneticSnap(); } });
+
+      // Keyboard Arrows, Space/Enter, Esc
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && activeOverlay) { closeAllOverlays(); return; }
+        if (!preloaderDone || activeOverlay) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { markInteracted(); targetScroll = Math.min(CHAPTERS.length - 1, Math.round(targetScroll) + 1); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { markInteracted(); targetScroll = Math.max(0, Math.round(targetScroll) - 1); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLandscape(currentChapter); }
+      });
+
+      // Toast & Clipboard Copy
+      function showToast(msg) {
+        const toast = document.getElementById('quiet-toast');
+        document.getElementById('quiet-toast-text').textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(window._tTimer);
+        window._tTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2600);
+      }
+
+      function copyRecruiterPitch() {
+        const brief = [
+          RECRUITER_PITCH,
+          '',
+          'Sajal Singh (Sazzz Niziyan) — Filmmaker & Software Engineer | Lucknow, India',
+          'Phone: +91-9555845349 | Email: as3199432@gmail.com',
+          'LinkedIn: https://linkedin.com/in/sajal1806 | GitHub: https://github.com/SazzzNiziyan | YouTube/IG: @sazzz_niziyan',
+          '• DEGREE (2025): Nominated, Ahmedabad International Film Festival & Winner, College Film Festival (Pixel8s) — https://youtu.be/juAUk7IovMU',
+          '• UNSETTLED (2026): 20m Independent Short Film — https://youtu.be/blKW9yRT6P8',
+          '• Engineering: Freelance Full Stack (Fusion Office 70+ utilities, MariBiz 3,226+ vendors), SchemaFlow (19,475 req/s), DataSentinel (130+ tests), Auction Marketplace, 5th Place Rust+PostgreSQL API (50,000+ req/s).'
+        ].join('\n');
+        const done = () => showToast('Recruiter pitch copied');
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = brief;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy') ? done() : showToast('Copy failed'); } catch (err) { showToast('Copy failed'); }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(brief).then(done, fallback);
+        else fallback();
+      }
+      document.getElementById('copy-pitch-btn').addEventListener('click', copyRecruiterPitch);
+      document.addEventListener('click', (e) => {
+        if (e.target.closest && e.target.closest('.copy-pitch-trigger')) copyRecruiterPitch();
+      });
+
+      // Navbar, Edge Arrows, Rail Buttons & Sound Popover Bindings
+      document.getElementById('nav-wordmark').addEventListener('click', () => { closeAllOverlays(); targetScroll = 0; });
+      document.getElementById('nav-journey').addEventListener('click', openJourneyOverlay);
+      document.getElementById('nav-films').addEventListener('click', openFilmsOverlay);
+      document.getElementById('nav-engineering').addEventListener('click', openEngineeringOverlay);
+      document.getElementById('nav-contact').addEventListener('click', openContactOverlay);
+
+      const mDrawer = document.getElementById('mobile-drawer');
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => mDrawer.classList.toggle('hidden'));
+      document.getElementById('m-nav-journey').addEventListener('click', () => { mDrawer.classList.add('hidden'); openJourneyOverlay(); });
+      document.getElementById('m-nav-films').addEventListener('click', () => { mDrawer.classList.add('hidden'); openFilmsOverlay(); });
+      document.getElementById('m-nav-engineering').addEventListener('click', () => { mDrawer.classList.add('hidden'); openEngineeringOverlay(); });
+      document.getElementById('m-nav-contact').addEventListener('click', () => { mDrawer.classList.add('hidden'); openContactOverlay(); });
+
+      const soundPopover = document.getElementById('sound-popover');
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        if (!SoundEngine.isPlaying) {
+          SoundEngine.start();
+          soundPopover.classList.remove('hidden');
+        } else {
+          soundPopover.classList.toggle('hidden');
+        }
+      });
+      document.getElementById('sound-mute-inner').addEventListener('click', () => {
+        SoundEngine.stop();
+        soundPopover.classList.add('hidden');
+      });
+      document.getElementById('inst-slider').addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        document.getElementById('inst-val').textContent = `${v}%`;
+        SoundEngine.setMix(v / 100, SoundEngine.natVol);
+      });
+      document.getElementById('nat-slider').addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        document.getElementById('nat-val').textContent = `${v}%`;
+        SoundEngine.setMix(SoundEngine.instVol, v / 100);
+      });
+
+      document.getElementById('close-journey-btn').addEventListener('click', closeAllOverlays);
+      document.getElementById('close-films-btn').addEventListener('click', closeAllOverlays);
+      document.getElementById('close-engineering-btn').addEventListener('click', closeAllOverlays);
+      document.getElementById('close-contact-btn').addEventListener('click', closeAllOverlays);
+      document.getElementById('landscape-back-btn').addEventListener('click', () => runApertureIris(window.innerWidth * 0.5, 40, closeAllOverlays));
+      document.getElementById('restart-experience-btn').addEventListener('click', () => window.location.reload());
+
+      document.getElementById('landscape-pin').addEventListener('click', (e) => openLandscape(currentChapter, e.clientX, e.clientY));
+      edgePrev.addEventListener('click', () => { markInteracted(); targetScroll = Math.max(0, Math.round(targetScroll) - 1); });
+      edgeNext.addEventListener('click', () => { markInteracted(); targetScroll = Math.min(CHAPTERS.length - 1, Math.round(targetScroll) + 1); });
+
+      document.querySelectorAll('.rail-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          markInteracted();
+          targetScroll = parseInt(btn.getAttribute('data-ch'), 10);
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        resize2DCanvases();
+        if (camera && renderer) {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+      });
+
+      window.addEventListener('load', () => {
+        resize2DCanvases();
+        startPreloader();
+      });
+    })();
+  </script>
+</body>
+</html>
