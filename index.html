@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23E7E7E0%27 stroke=%27%23111110%27 stroke-width=%272%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27Georgia,serif%27 font-size=%2732%27 text-anchor=%27middle%27 fill=%27%23111110%27%3ES%3C/text%3E%3C/svg%3E" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sajal Singh (Sazzz Niziyan) — 3D Watercolor Cinema &amp; Engineering Experience</title>
   <meta name="description" content="Museum-grade interactive 3D watercolor diorama portfolio of Sajal Singh (Sazzz Niziyan) — Filmmaker, Narrative Director, and Full-Stack, Backend Systems & GenAI Engineer from Lucknow, India." />
@@ -1179,10 +1180,6 @@
             { key: 'street', asset: 'assets/ch1-street.png', optional: true, maskMode: 2, x: -0.1, z: -1.8, w: 5.6, h: 4.34, maxH: 4.4, shadowLen: 0.2, shadowStrength: 0.3, contactStrength: 0.55 },
             { key: 'crouch', asset: 'assets/ch1-crouch.png', optional: true, maskMode: 2, x: -0.58, z: 0.85, w: 2.14, h: 1.76, maxH: 1.8, shadowLen: 0.32, shadowStrength: 0.46, contactStrength: 0.72 },
             { key: 'fg', asset: 'assets/ch1-fg.png', fallback: 'boy_balloon', maskMode: 2, x: -3.0, z: -0.6, w: 2.8, h: 3.3, maxH: 2.2 },
-            // Optional small standalone cutouts (skipped silently if the PNG is absent)
-            { key: 'prop1', asset: 'assets/ch1-prop1.png', optional: true, maskMode: 2, x: 2.9, z: 1.6, w: 1.6, h: 1.2, maxH: 1.2 },
-            { key: 'prop2', asset: 'assets/ch1-prop2.png', optional: true, maskMode: 2, x: 3.4, z: 3.4, w: 2.0, h: 1.5, maxH: 1.3 },
-            { key: 'prop3', asset: 'assets/ch1-prop3.png', optional: true, maskMode: 2, x: -3.6, z: 0.9, w: 1.0, h: 2.6, maxH: 1.3 },
             // Shown ONLY if ch1-fg.png is missing (the painted cutout already contains the rose)
             { key: 'rose', asset: null, onlyIfAssetMissing: 'fg', fallback: 'red_rose', maskMode: 1, x: 2.3, z: 2.8, w: 2.2, h: 2.2 }
           ]
@@ -1202,10 +1199,7 @@
             { key: 'coder', asset: 'assets/ch2-coder.png', optional: true, maskMode: 2, x: 0.72, z: -1.28, w: 3.15, h: 2.13, maxH: 2.2, shadowLen: 0.26, shadowStrength: 0.42, contactStrength: 0.66 },
             // The home (left) + the mother covering her face, in front of her own gap in the wall
             { key: 'room', asset: 'assets/ch2-room.png', optional: true, maskMode: 2, x: -2.5, z: -0.6, w: 3.2, h: 2.5, maxH: 2.6, shadowLen: 0.22, shadowStrength: 0.32, contactStrength: 0.58 },
-            { key: 'mother', asset: 'assets/ch2-mother.png', optional: true, maskMode: 2, x: -1.87, z: -0.16, w: 1.35, h: 1.67, maxH: 1.75, shadowLen: 0.3, shadowStrength: 0.45, contactStrength: 0.72 },
-            // Optional small standalone cutouts (skipped silently if the PNG is absent)
-            { key: 'prop1', asset: 'assets/ch2-prop1.png', optional: true, maskMode: 2, x: 3.0, z: 2.0, w: 2.0, h: 1.8, maxH: 1.3 },
-            { key: 'prop2', asset: 'assets/ch2-prop2.png', optional: true, maskMode: 2, x: 2.2, z: 3.6, w: 1.3, h: 1.2, maxH: 1.2 }
+            { key: 'mother', asset: 'assets/ch2-mother.png', optional: true, maskMode: 2, x: -1.87, z: -0.16, w: 1.35, h: 1.67, maxH: 1.75, shadowLen: 0.3, shadowStrength: 0.45, contactStrength: 0.72 }
           ]
         },
         {
@@ -1222,9 +1216,7 @@
             { key: 'bg', asset: 'assets/ch3-bg.png', fallback: 'bithoor_bg', maskMode: 0, x: 0.6, z: -4.4, w: 7.0, h: 3.5, maxH: 3.6 },
             // Cremation ghat diorama (user-painted): steps, the burning pyre, shrine, wall and trees
             { key: 'pyre', asset: 'assets/ch3-pyre.png', optional: true, maskMode: 2, x: 0.9, z: -1.2, w: 5.4, h: 2.77, maxH: 2.9, shadowLen: 0.2, shadowStrength: 0.3, contactStrength: 0.58 },
-            { key: 'fg', asset: 'assets/ch3-fg.png', fallback: 'river_boat', maskMode: 2, x: -1.5, z: 1.4, w: 2.3, h: 2.1, maxH: 2.2 },
-            // Optional small standalone cutouts (skipped silently if the PNG is absent)
-            { key: 'prop2', asset: 'assets/ch3-prop2.png', optional: true, maskMode: 2, x: 3.3, z: 1.8, w: 2.0, h: 1.3, maxH: 1.3 }
+            { key: 'fg', asset: 'assets/ch3-fg.png', fallback: 'river_boat', maskMode: 2, x: -1.5, z: 1.4, w: 2.3, h: 2.1, maxH: 2.2 }
           ]
         },
         {
@@ -1241,10 +1233,7 @@
             // THE LETTER (user-painted): wall + gate (back) and the post box with the man posting a letter (front)
             { key: 'gate', asset: 'assets/ch4-gate.png', optional: true, maskMode: 2, x: -0.39, z: -1.4, w: 5.2, h: 3.01, maxH: 3.1, shadowLen: 0.2, shadowStrength: 0.3, contactStrength: 0.56 },
             { key: 'letter', asset: 'assets/ch4-letter.png', optional: true, maskMode: 2, x: -0.94, z: -0.79, w: 3.06, h: 2.46, maxH: 2.5, shadowLen: 0.28, shadowStrength: 0.44, contactStrength: 0.7 },
-            { key: 'fg', asset: 'assets/ch4-fg.png', fallback: 'candle_horse', maskMode: 2, x: 2.3, z: 1.4, w: 2.5, h: 2.5, maxH: 2.2 },
-            // Optional small standalone cutouts (skipped silently if the PNG is absent)
-            { key: 'prop1', asset: 'assets/ch4-prop1.png', optional: true, maskMode: 2, x: -2.8, z: 3.3, w: 1.1, h: 1.5, maxH: 1.3 },
-            { key: 'prop2', asset: 'assets/ch4-prop2.png', optional: true, maskMode: 2, x: 3.1, z: 3.6, w: 1.4, h: 0.8, maxH: 0.8 }
+            { key: 'fg', asset: 'assets/ch4-fg.png', fallback: 'candle_horse', maskMode: 2, x: 2.3, z: 1.4, w: 2.5, h: 2.5, maxH: 2.2 }
           ]
         },
         {
@@ -1259,10 +1248,7 @@
           planes: [
             { key: 'bg', asset: 'assets/ch5-bg.png', fallback: 'viaduct', maskMode: 0, x: 0.6, z: -4.4, w: 10.0, h: 4.6, maxH: 5.0 },
             { key: 'mid', asset: 'assets/ch5-mid.png', fallback: 'gomti_skyline', maskMode: 0, x: 1.9, z: -0.6, w: 4.2, h: 4.6, maxH: 2.5 },
-            { key: 'fg', asset: 'assets/ch5-fg.png', fallback: 'meadow_grass', maskMode: 2, x: 0.2, z: 2.0, w: 2.5, h: 2.6, maxH: 2.2 },
-            // Optional small standalone cutouts (skipped silently if the PNG is absent)
-            { key: 'prop1', asset: 'assets/ch5-prop1.png', optional: true, maskMode: 2, x: -3.0, z: 3.5, w: 2.0, h: 1.3, maxH: 1.3 },
-            { key: 'prop2', asset: 'assets/ch5-prop2.png', optional: true, maskMode: 2, x: 3.4, z: 2.0, w: 1.3, h: 1.6, maxH: 1.3 }
+            { key: 'fg', asset: 'assets/ch5-fg.png', fallback: 'meadow_grass', maskMode: 2, x: 0.2, z: 2.0, w: 2.5, h: 2.6, maxH: 2.2 }
           ]
         }
       ];
